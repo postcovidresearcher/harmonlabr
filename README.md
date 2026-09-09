@@ -15,7 +15,7 @@ Create a new R script, install and  load the package:
 #Install package remotes
 if(!require(remotes)) install.packages("remotes")
 
-# Install package epicodr
+#Install package epicodr
 remotes::install_github("nukleus-ecu/epicodr@*release")
 # Install package harmonlabr
 remotes::install_github("hamonlabr@*release")
@@ -27,14 +27,14 @@ library(harmonlabr)
 #Change zip file location
 zip_file_path <- ""data/import/NAME_OF_EXPORT_FILE.zip"
 
-# Import the zip file data
+#Import the zip file data
 data <- zip_file_path %>% 
   read_tsExport(separator = ";", decimal = ",")
   
 #Import DataDictonary file
 data_dictionary_path <- ""data/import/NAME_OF_DataDictonary_FILE.xlsx"
 
-#🧪 Run laboratory harmonisation 
+# 🧪 Run laboratory harmonisation 
 data_harmonised <- harmonise_laboratory_data_hap(data) 
 
   #harmonise_laboratory_data_suep(data)
@@ -44,7 +44,7 @@ data_harmonised <- harmonise_laboratory_data_hap(data)
 
 
 
-#🎯 Run specific laboratory harmonisation
+# 🎯 Run specific laboratory harmonisation
 
 lab_vars <- list(
   stv1 = c("gec_bga_po2",
@@ -97,7 +97,7 @@ data_harmonised <- harmonise_laboratory_select_data_hap(lab)
   #harmonise_laboratory_select_data_suep(lab)
 #or harmonise_laboratory_select_data_hap(lab)
 
-#⚖️Run specific unit laboratory harmonization
+# ⚖️Run specific unit laboratory harmonization
 si_unit_override <- tibble::tribble(
   ~SUEP, ~neue_SI_Einheit,
   "gec_alt", "U/L",
@@ -109,7 +109,7 @@ data_unit_harmonised <- harmonise_unit_laboratory_data_suep(data)
 #or harmonise_unit_laboratory_data_hap(data)
 
 
-#⚖️🎯 Run specific unit and specific laboratory harmonization
+# ⚖️🎯 Run specific unit and specific laboratory harmonization
 lab_vars <- list(
   stv1 = c("gec_bga_po2",
            "gec_bga_po2_u"),
@@ -154,7 +154,7 @@ data_harmonised_unit_selected <- harmonise_laboratory_unit_selected_data_suep(la
 
 
 
-#💾 Save new dataset
+# 💾 Save new dataset
 write.csv(
   data_harmonised,
   "data/export/data_harmonised.csv",
