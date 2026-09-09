@@ -1,5 +1,5 @@
 # Project: Laboratory value harmonization NAPKOn data HAP and SUEP cohort
-# Beschreibung: kurze Beschreibung
+# Description:Harmonisation of all laboratory values from the HAP cohort to the specified SI units.
 # authors:Katharina Wendt
 # date: 2026-08-31
 ############################################################
@@ -15,7 +15,7 @@ library(tidyr)
 library(purrr)
 library(readxl)
 
-
+#Functions-Harmonise laboratory data from the SUEP cohort
 harmonise_laboratory_data_suep <- function(data) {
   
   variable_names <- filter_variable_names(data)
@@ -31,13 +31,13 @@ harmonise_laboratory_data_suep <- function(data) {
   return(data_harmonised)
 }
 
-
+#Step 1: Find all laboratory values and unit codes in dataset
 filter_variable_names<- function(data) {
   
-  # Relevante Tabellen auswählen
+   # select tables with laboratory values
   tables <- data[c("stv1", "stv2", "fuv2")]
   
-  # Relevante Spalten aus jeder Tabelle
+  # select coloumns with laboratory values 
   relevante_tabelle <- lapply(names(tables), function(tab_name) {
     
     df <- tables[[tab_name]]
@@ -57,13 +57,13 @@ filter_variable_names<- function(data) {
   return(relevante_tabelle)
 }
 
-
+#Step 2: Filter unit for unit codes
 filter_units <-function(data_dictionary_path) {
   
-  # Relevante Sheets
+
   sheets <- c("stv1", "stv2", "fuv2")
   
-  # Data Dictionary aus allen drei Sheets einlesen
+ 
   meta <- lapply(sheets, function(sheet_name) {
     
     readxl::read_excel(
@@ -79,7 +79,7 @@ filter_units <-function(data_dictionary_path) {
     dplyr::bind_rows()
   
   
-  # Einheiten aus den _u-Variablen extrahieren
+ 
   einheiten <- meta %>%
     dplyr::filter(
       stringr::str_detect(Variablenname, "_u$")
@@ -92,13 +92,12 @@ filter_units <-function(data_dictionary_path) {
       )
     ) %>%
     
-    # Jede Zuordnung 1=..., 2=..., 3=... in eigene Zeile
+ 
     tidyr::separate_rows(
       Werte,
       sep = ",\\s*(?=\\d+\\s*=)"
     ) %>%
-    
-    # Code und Einheit trennen
+  
     dplyr::mutate(
       Code = stringr::str_trim(
         stringr::str_extract(Werte, "^\\d+")
@@ -122,14 +121,16 @@ filter_units <-function(data_dictionary_path) {
   return(einheiten)
 }
 
-
+#Step 3 Define target unit (SI- Unit)
 
 add_si_unit<-  function(einheiten) {
   
-  #si_table <- read.csv(
-   # "C:/Users/Katha/OneDrive/Desktop/aid-pais/Napkon_Daten_1/Datenauswertung/Harmonisierung/harmonisierung/laborwert_dictonary.csv",
-   # stringsAsFactors = FALSE, sep=";",  fileEncoding = "Windows-1252"
- # )
+#si_table <- read.csv(
+  # "C:/laborwert_dictonary.csv",
+  # stringsAsFactors = FALSE, sep=";",  fileEncoding = "Windows-1252"
+  # )
+  
+  #create overview table with SI-Unit and molar mass for laboratory values
  
  si_table <- tibble::tribble(
     ~Name, ~Englisch, ~SI_Einheit, ~Stoffmenge, ~HAP, ~SUEP, ~Datensatz,
@@ -249,7 +250,8 @@ add_si_unit<-  function(einheiten) {
   )
   
      
-
+  
+  #combine SI-unit and molar mass with datatable
   
  si_table <- si_table %>%
    dplyr::rename(
@@ -276,17 +278,17 @@ add_si_unit<-  function(einheiten) {
 }
 
 
-
+#Step 4: Add conversion formula
 add_factor_formula <- function(laborwerte) {
   
-  # Conversion Matrix einlesen
+ # read Conversion Matrix 
   conversion_matrix <- read.csv(
-    "C:/Users/Katha/OneDrive/Desktop/aid-pais/Napkon_Daten_1/Datenauswertung/Harmonisierung/harmonisierung/faktormatrix.csv",
+    "/faktormatrix.csv",
     stringsAsFactors = FALSE
   )
   
   
-  # Einheiten für Matching vorbereiten ##einbau u zu mikro umformen
+  # preprocessing unit, matching spellings
   unit_table <- laborwerte %>%
     dplyr::mutate(
       
@@ -303,7 +305,7 @@ add_factor_formula <- function(laborwerte) {
     )
   
   
-  # Conversion Matrix für Matching vorbereiten
+  # preprocessing unit, matching spellings
   conversion_matrix <- conversion_matrix %>%
     dplyr::mutate(
       Einheit_match = stringr::str_to_lower(Einheit),
@@ -311,7 +313,7 @@ add_factor_formula <- function(laborwerte) {
     )
   
   
-  # Faktor an Laborwert-Tabelle anhängen
+  # add conversion factor
   unit_table <- unit_table %>%
     dplyr::left_join(
       conversion_matrix %>%
@@ -331,7 +333,7 @@ add_factor_formula <- function(laborwerte) {
     )
   
   
-  # Art der Umrechnung und Formel bestimmen
+  #define conversion formula for molare mass
   unit_table <- unit_table %>%
     dplyr::mutate(
       
@@ -371,21 +373,17 @@ add_factor_formula <- function(laborwerte) {
 } 
   
   
-  
+ #Step 5: Laboratory conversion 
 create_harmonised_dataset <- function(data,unit_table) {
     
-    # ---------------------------------------------------------
-    # 1. Relevante Tabellen aus data übernehmen
-    # ---------------------------------------------------------
-    
+
+    #Define relevant table
     stv1 <- data$stv1
     stv2 <- data$stv2
     fuv2 <- data$fuv2
     
     
-    # ---------------------------------------------------------
-    # 2. Dezimaltrennzeichen vereinheitlichen
-    # ---------------------------------------------------------
+   #change decimal separator
     
     stv1 <- stv1 %>%
       dplyr::mutate(
@@ -412,9 +410,9 @@ create_harmonised_dataset <- function(data,unit_table) {
       )
     
     
-    # ---------------------------------------------------------
-    # 3. Nur relevante Zeitpunkte behalten
-    # ---------------------------------------------------------
+  
+    # keep relevant timepoints
+   
     
     relevante_zeitpunkte <- c(
       "Baseline",
@@ -439,16 +437,16 @@ create_harmonised_dataset <- function(data,unit_table) {
       )
     
     
-    # ---------------------------------------------------------
-    # 4. Laborwerte aus Konvertierungstabelle bestimmen
-    # ---------------------------------------------------------
+   
+    #Determining laboratory values from a conversion table
+  
     
     laborwerte <- unique(
       unit_table$Variablenname
     )
     
     
-    # Wertvariable + zugehörige Einheitvariable
+    
     spalten_behalten <- c(
       rbind(
         laborwerte,
@@ -457,9 +455,9 @@ create_harmonised_dataset <- function(data,unit_table) {
     )
     
     
-    # ---------------------------------------------------------
-    # 5. Nur relevante Spalten aus den drei Tabellen behalten
-    # ---------------------------------------------------------
+    
+    #Keep only the relevant columns from the three tables
+    
     
     stv1_gefiltert <- stv1 %>%
       dplyr::select(
@@ -483,9 +481,9 @@ create_harmonised_dataset <- function(data,unit_table) {
       )
     
     
-    # ---------------------------------------------------------
-    # 6. Tabellen zusammenführen
-    # ---------------------------------------------------------
+   
+    #Merging tables
+    
     
     lab_suep_gesamt <- stv1_gefiltert %>%
       dplyr::full_join(
@@ -505,9 +503,8 @@ create_harmonised_dataset <- function(data,unit_table) {
       )
     
     
-    # ---------------------------------------------------------
-    # 7. Formel bereinigen
-    # ---------------------------------------------------------
+    #Clean up the formula
+    
     
     Konvertierungstabelle <- unit_table %>%
       dplyr::mutate(
@@ -515,23 +512,23 @@ create_harmonised_dataset <- function(data,unit_table) {
       )
     
     
-    # ---------------------------------------------------------
-    # 8. Kopie für konvertierte Daten
-    # ---------------------------------------------------------
+    
+    #Copy dataset
+    
     
     Lab_suep_gesamt_konvertiert <- lab_suep_gesamt
     
     
-    # ---------------------------------------------------------
-    # 9. Eigentliche Konvertierung
-    # ---------------------------------------------------------
+
+    # conversion
+   
     
     for (laborwert in laborwerte) {
       
       wert_spalte <- laborwert
       einheit_spalte <- paste0(laborwert, "_u")
       
-      # Prüfen, ob beide Spalten vorhanden sind
+      # Check whether both columns are present
       if (
         wert_spalte %in% names(Lab_suep_gesamt_konvertiert) &&
         einheit_spalte %in% names(Lab_suep_gesamt_konvertiert)
@@ -539,22 +536,22 @@ create_harmonised_dataset <- function(data,unit_table) {
         
         for (i in seq_len(nrow(Lab_suep_gesamt_konvertiert))) {
           
-          # Einheitencode
+         #unitcode
           code <- as.character(
             Lab_suep_gesamt_konvertiert[[einheit_spalte]][i]
           )
           
-          # Passende Regel suchen
+          # Find a suitable rule
           regel <- Konvertierungstabelle %>%
             dplyr::filter(
               Variablenname == laborwert,
               as.character(Code) == code
             )
           
-          # Nur wenn eine passende Regel vorhanden ist
+          # Only if there is a suitable rule
           if (nrow(regel) > 0) {
             
-            # Laborwert
+            # laboratory value
             wert <- suppressWarnings(
               as.numeric(
                 gsub(
@@ -567,26 +564,26 @@ create_harmonised_dataset <- function(data,unit_table) {
               )
             )
             
-            # Faktor
+            #factor
             faktor <- suppressWarnings(
               as.numeric(
                 as.character(regel$Faktor[1])
               )
             )
             
-            # Stoffmenge
+            # molare mass
             stoffmenge <- suppressWarnings(
               as.numeric(
                 as.character(regel$Stoffmenge[1])
               )
             )
             
-            # Formel
+            # formula
             formel <- trimws(
               as.character(regel$Formel[1])
             )
             
-            # Nur konvertieren, wenn Wert und Faktor vorhanden
+            #Convert only if the value and factor are present
             if (!is.na(wert) && !is.na(faktor)) {
               
               if (formel == "Faktor") {
@@ -620,7 +617,7 @@ create_harmonised_dataset <- function(data,unit_table) {
                 neuer_wert <- wert
               }
               
-              # Konvertierten Wert zurückschreiben
+              # Write back the converted value
               Lab_suep_gesamt_konvertiert[[wert_spalte]][i] <- neuer_wert
             }
           }
@@ -633,9 +630,7 @@ create_harmonised_dataset <- function(data,unit_table) {
        
     
     
-    # ---------------------------------------------------------
-    # 10. Ergebnis zurückgeben
-    # ---------------------------------------------------------
+    # Return the result
     
     return(
       Lab_suep_gesamt_konvertiert
