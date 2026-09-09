@@ -19,7 +19,7 @@ if(!require(remotes)) install.packages("remotes")
 #Install package epicodr
 remotes::install_github("nukleus-ecu/epicodr@*release")
 # Install package harmonlabr
-remotes::install_github("hamonlabr@*release")
+remotes::install_github("katharina-wendt-2000-ux/harmonlabr")
 
 #Load packages
 library(epicodr)
