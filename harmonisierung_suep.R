@@ -1,4 +1,4 @@
-# Project: Laboratory value harmonization NAPKOn data HAP and SUEP cohort
+# Project: Laboratory value harmonization NAPKON data HAP and SUEP cohort
 # Description:Harmonisation of all laboratory values from the HAP cohort to the specified SI units.
 # authors:Katharina Wendt
 # date: 2026-08-31
