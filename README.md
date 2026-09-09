@@ -1,16 +1,16 @@
-🧪 #harmonlabr
+# 🧪 harmonlabr
 Unit harmonisation and preprocessing of laboratory data from the SUEP and HAP NAPKON cohorts.
 harmonlabr provides functions for importing, harmonising, and exporting laboratory data from the National Pandemic Cohort Network (NAPKON).
 The package is designed to make laboratory data processing reproducible, consistent, and easy to use — even without extensive R programming experience.
 
 
-#🚀 Quick Start
+# 🚀 Quick Start
 Using this package, you can import SÜP, HAP data exported from SecuTrial by the Transfer-Office, set variable and value labels, format date variables, perform primary coding, as well as export the data.
 Step-by-Step Guide
 1.	Install a R runtime environment and git on your computer. Provide Internet access.
 2.	Create a R file and put the following code inside:
 
-#🧑‍💻 Step-by-step
+# 🧑‍💻 Step-by-step
 Create a new R script, install and  load the package:
 #Install package remotes
 if(!require(remotes)) install.packages("remotes")
