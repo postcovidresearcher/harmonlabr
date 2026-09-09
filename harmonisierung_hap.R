@@ -411,17 +411,16 @@ add_factor_formula <- function(laborwerte) {
 #Step 5: Laboratory conversion
 create_harmonised_dataset <- function(data,unit_table) {
 
-  # ---------------------------------------------------------
-  # 1.Define relevant table
-  # ---------------------------------------------------------
+  
+#Define relevant table
+ 
   cc01 <- data$cc01
   cc02 <- data$cc02
  blood <- data$blut
   
   
-  # ---------------------------------------------------------
-  # 2. change decimal separator
-  # ---------------------------------------------------------
+  #  change decimal separator
+  
   
   cc01 <- cc01 %>%
     dplyr::mutate(
@@ -448,9 +447,9 @@ create_harmonised_dataset <- function(data,unit_table) {
     )
   
   
-  # ---------------------------------------------------------
-  # 3. keep relevant timepoints
-  # ---------------------------------------------------------
+  
+  #  keep relevant timepoints
+
   
   relevante_zeitpunkte <- c(
     "Screening / V1",
@@ -475,9 +474,9 @@ create_harmonised_dataset <- function(data,unit_table) {
     )
   
   
-  # ---------------------------------------------------------
-  # 4. Determining laboratory values from a conversion table
-  # ---------------------------------------------------------
+  
+  #  Determining laboratory values from a conversion table
+
   
   laborwerte <- unique(
     unit_table$Variablenname
@@ -493,9 +492,9 @@ create_harmonised_dataset <- function(data,unit_table) {
   )
   
   
-  # ---------------------------------------------------------
-  # 5. Keep only the relevant columns from the three tables
-  # ---------------------------------------------------------
+ 
+  #  Keep only the relevant columns from the three tables
+
   
   cco1_gefiltert <- cc01 %>%
     dplyr::select(
@@ -519,9 +518,9 @@ create_harmonised_dataset <- function(data,unit_table) {
     )
   
   
-  # ---------------------------------------------------------
-  # 6. Merging tables
-  # ---------------------------------------------------------
+  
+  # Merging tables
+
   
   lab_hap_gesamt <- cco1_gefiltert %>%
     dplyr::full_join(
@@ -541,9 +540,9 @@ create_harmonised_dataset <- function(data,unit_table) {
     )
   
   
-  # ---------------------------------------------------------
-  # 7. Clean up the formula
-  # ---------------------------------------------------------
+ 
+  #  Clean up the formula
+  
   
   Konvertierungstabelle <- unit_table %>%
     dplyr::mutate(
@@ -551,16 +550,16 @@ create_harmonised_dataset <- function(data,unit_table) {
     )
   
   
-  # ---------------------------------------------------------
-  # 8. Copy dataset
-  # ---------------------------------------------------------
+  
+  #  Copy dataset
+
   
   Lab_hap_gesamt_konvertiert <- lab_hap_gesamt
   
   
-  # ---------------------------------------------------------
-  # 9. conversion
-  # ---------------------------------------------------------
+  
+  # conversion
+  
   
   for (laborwert in laborwerte) {
     
@@ -669,9 +668,9 @@ create_harmonised_dataset <- function(data,unit_table) {
   
   
   
-  # ---------------------------------------------------------
-  # 10. Return the result
-  # ---------------------------------------------------------
+ 
+  # Return the result
+  
   
   return(
     Lab_hap_gesamt_konvertiert
