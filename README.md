@@ -12,6 +12,7 @@ Step-by-Step Guide
 
 # 🧑‍💻 Step-by-step
 Create a new R script, install and  load the package:
+```r
 #Install package remotes
 if(!require(remotes)) install.packages("remotes")
 
@@ -161,3 +162,7 @@ write.csv(
   row.names = FALSE,
   fileEncoding = "UTF-8-BOM"
 )
+```
+# 📄 License
+
+
