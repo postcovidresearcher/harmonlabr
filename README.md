@@ -1,36 +1,50 @@
-# harmonlabr
-Unit Harmonisation for laboratory values  in SUEP and HAP NAPKON cohort
-Import, primary coding and export functions for data of the National Pandemic Cohort Network NAPKON.
- How to use this package
+🧪 harmonlabr
+Unit harmonisation and preprocessing of laboratory data from the SUEP and HAP NAPKON cohorts.
+harmonlabr provides functions for importing, harmonising, and exporting laboratory data from the National Pandemic Cohort Network (NAPKON).
+The package is designed to make laboratory data processing reproducible, consistent, and easy to use — even without extensive R programming experience.
+
+
+🚀 Quick Start
 Using this package, you can import SÜP, HAP data exported from SecuTrial by the Transfer-Office, set variable and value labels, format date variables, perform primary coding, as well as export the data.
 Step-by-Step Guide
 1.	Install a R runtime environment and git on your computer. Provide Internet access.
 2.	Create a R file and put the following code inside:
+
+🧑‍💻 Step-by-step
+Create a new R script, install and  load the package:
+#Install package remotes
+if(!require(remotes)) install.packages("remotes")
+
+# Install package epicodr
+remotes::install_github("nukleus-ecu/epicodr@*release")
+# Install package harmonlabr
+remotes::install_github("hamonlabr@*release")
+
+#Load packages
 library(epicodr)
+library(harmonlabr)
+
+#Change zip file location
 zip_file_path <- ""data/import/NAME_OF_EXPORT_FILE.zip"
 
 # Import the zip file data
 data <- zip_file_path %>% 
   read_tsExport(separator = ";", decimal = ",")
+  
 #Import DataDictonary file
 data_dictionary_path <- ""data/import/NAME_OF_DataDictonary_FILE.xlsx"
-#Run laboratory harmonisation 
+
+🧪 Run laboratory harmonisation 
 data_harmonised <- harmonise_laboratory_data_hap(data) 
 
   #harmonise_laboratory_data_suep(data)
 #or harmonise_laboratory_data_hap(data)
 
 
-#Save new dataset
-write.csv(
-  data_harmonised,
-  "data/export/data_harmonised.csv",
-  row.names = FALSE,
-  fileEncoding = "UTF-8-BOM"
-)
 
 
-#Run specific laboratory harmonisation
+
+🎯 Run specific laboratory harmonisation
 # 
 lab_vars <- list(
   stv1 = c("gec_bga_po2",
@@ -83,7 +97,7 @@ data_harmonised <- harmonise_laboratory_select_data_hap(lab)
   #harmonise_laboratory_select_data_suep(lab)
 #or harmonise_laboratory_select_data_hap(lab)
 
-#Run specific unit laboratory harmonization
+⚖️Run specific unit laboratory harmonization
 si_unit_override <- tibble::tribble(
   ~SUEP, ~neue_SI_Einheit,
   "gec_alt", "U/L",
@@ -95,7 +109,7 @@ data_unit_harmonised <- harmonise_unit_laboratory_data_suep(data)
 #or harmonise_unit_laboratory_data_hap(data)
 
 
-##Run specific unit and specific laboratory harmonization
+⚖️🎯 Run specific unit and specific laboratory harmonization
 lab_vars <- list(
   stv1 = c("gec_bga_po2",
            "gec_bga_po2_u"),
@@ -137,3 +151,13 @@ si_unit_override <- tibble::tribble( #an die namen des datensatzes anpassen
 
 data_harmonised_unit_selected <- harmonise_laboratory_unit_selected_data_suep(lab)
 #or harmonise_laboratory_unit_selected_data_hap(lab)
+
+
+
+💾 Save new dataset
+write.csv(
+  data_harmonised,
+  "data/export/data_harmonised.csv",
+  row.names = FALSE,
+  fileEncoding = "UTF-8-BOM"
+)
