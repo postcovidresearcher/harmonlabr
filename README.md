@@ -47,7 +47,8 @@ data_harmonised <- harmonise_laboratory_data_hap(data)
 
 # 🎯 Run specific laboratory harmonisation
 #Change csv_table to specific CSV File name
-#Change laboratory_column_name and laboratory_column_name_unit to specific column name of Laboratoryvalue and Unit (same name end with _u)
+#Change laboratory_column_name and laboratory_column_name_unit to specific column name of Laboratoryvalue and
+# Unit(same name end with _u)
 
 lab_vars <- list(
   csv_table = c("laboratory_column_name",
