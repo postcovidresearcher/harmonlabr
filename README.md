@@ -46,39 +46,23 @@ data_harmonised <- harmonise_laboratory_data_hap(data)
 
 
 # 🎯 Run specific laboratory harmonisation
+#Change csv_table to specific CSV File name
+#Change laboratory_column_name and laboratory_column_name_unit to specific column name of Laboratoryvalue and Unit (same name end with _u)
 
 lab_vars <- list(
-  stv1 = c("gec_bga_po2",
-            "gec_bga_po2_u"),
+  csv_table = c("laboratory_column_name",
+            "laboratory_column_name_unit"),
     
   
-  stv2 = c( "bc_retic",
-             "bc_retic_u"
-    
-  ),
-  
-  fuv2 = c("tsh",
-           "tsh_u"
-  
-  )
-)
-
 lab_vars <- list(
-  cc01 = c("labcc_0031",
-           "labcc_0032"),
+  csv_table = c("laboratory_column_name",
+            "laboratory_column_name_unit"),
+  lab_vars <- list(
+  csv_table = c("laboratory_column_name",
+            "laboratory_column_name_unit")
   
   
-  cc02 = c( "labcc_0201",
-            "labcc_0202"
-            
-  ),
-  
- blut = c("lab_0041",
-           "lab_0042"
-           
-  )
-)
-
+ 
 
 lab <- data
 
