@@ -12,7 +12,7 @@ Step-by-Step Guide
 
 # 🧑‍💻 Step-by-step
 Create a new R script, install and  load the package:
-```r
+
 #Install package remotes
 if(!require(remotes)) install.packages("remotes")
 
@@ -60,7 +60,7 @@ lab_vars <- list(
   lab_vars <- list(
   csv_table = c("laboratory_column_name",
             "laboratory_column_name_unit")
-  
+  )
   
  
 
@@ -95,22 +95,23 @@ data_unit_harmonised <- harmonise_unit_laboratory_data_suep(data)
 
 
 # ⚖️🎯 Run specific unit and specific laboratory harmonization
-lab_vars <- list(
-  stv1 = c("gec_bga_po2",
-           "gec_bga_po2_u"),
-  
-  
-  stv2 = c( "bc_retic",
-            "bc_retic_u"
-            
-  ),
-  
-  fuv2 = c("tsh",
-           "tsh_u"
-           
-  )
-)
+#Change csv_table to specific CSV File name
+#Change laboratory_column_name and laboratory_column_name_unit to specific column name of Laboratoryvalue and Unit (same name end with _u)
 
+lab_vars <- list(
+  csv_table = c("laboratory_column_name",
+            "laboratory_column_name_unit"),
+    
+  
+lab_vars <- list(
+  csv_table = c("laboratory_column_name",
+            "laboratory_column_name_unit"),
+  lab_vars <- list(
+  csv_table = c("laboratory_column_name",
+            "laboratory_column_name_unit")
+  )
+  
+ 
 lab <- data
 
 lab <- lapply(names(lab_vars), function(tab) {
@@ -146,7 +147,6 @@ write.csv(
   row.names = FALSE,
   fileEncoding = "UTF-8-BOM"
 )
-```
+
 # 📄 License
-
-
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
