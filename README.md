@@ -157,6 +157,6 @@ This project uses the following package:
 
 - [epicodr]([https://github.com/katharina-wendt-2000-ux/harmonlabr](https://github.com/nukleus-ecu/epicodr))
 
-`epicodr` is licensed under the MIT License.
+`epicodr` is licensed under the MIT License. See the [[LICENSE](LICENSE_epicodr)
 
 Copyright (c) 2022 Institute of Clinical Epidemiology and Biometry, Universitätsklinikum Würzburg, Germany.
