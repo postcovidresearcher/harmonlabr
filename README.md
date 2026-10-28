@@ -33,7 +33,7 @@ data <- zip_file_path %>%
   read_tsExport(separator = ";", decimal = ",")
   
 #Import DataDictonary file
-data_dictionary_path <- ""data/import/NAME_OF_DataDictonary_FILE.xlsx"
+data_dictionary_path <- "data/import/NAME_OF_DataDictonary_FILE.xlsx"
 
 # 🧪 Run laboratory harmonisation 
 data_harmonised <- harmonise_laboratory_data_hap(data) 
