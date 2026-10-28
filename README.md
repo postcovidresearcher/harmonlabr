@@ -26,7 +26,7 @@ library(epicodr)
 library(harmonlabr)
 
 #Change zip file location
-zip_file_path <- ""data/import/NAME_OF_EXPORT_FILE.zip"
+zip_file_path <- "data/import/NAME_OF_EXPORT_FILE.zip"
 
 #Import the zip file data
 data <- zip_file_path %>% 
