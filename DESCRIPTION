@@ -1,0 +1,23 @@
+Type: Package
+Package: harmonlabr
+Title: Unit Harmonisation for laboratory values in SUEP and HAP NAPKON cohort
+Version: 1.0.0
+Authors@R: 
+    c(person(given = "Katharina",
+             family = "Wendt",
+             role = c("aut"),
+             email = "katharina.wendt@plri.de",
+             comment = c(ORCID = "0009-0005-1169-7063")),
+      
+      )
+Description: Import, harmonisation and export functions for SUEP, HAP data.
+License: MIT + file LICENSE
+Depends: 
+    R (>= 4.3.1)
+Imports:
+  dplyr,
+  stringr,
+  tidyr,
+  purrr,
+  readxl
+Encoding: UTF-8
