@@ -649,7 +649,7 @@ create_harmonised_dataset <- function(data,unit_table) {
       by = c(
         "export_psn",
         "mnpvislabel"
-      ),
+      )
       #suffix = c(".stv1", ".stv2")
     ) %>%
     dplyr::full_join(
