@@ -535,7 +535,7 @@ create_harmonised_dataset <- function(data,unit_table) {
         "export_psn",
         "mnpvislabel"
       ),
-      #suffix = c(".stv1", ".stv2")
+      suffix = c(".blood", "cc01", ".cc02")
     ) %>%
     dplyr::full_join(
       blood_gefiltert,
