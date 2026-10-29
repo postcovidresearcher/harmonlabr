@@ -31,7 +31,92 @@ harmonise_laboratory_select_data_suep <- function(data,
   return(data_harmonised)
 }
 
-#Step 1: 
+#Step 1: Filter unit for unit codes
+filter_units_select_data_suep <- function(data_dictionary_path) {
+  
+  sheets <- c("_cc01", "_cc02", "_blut")
+  
+  meta <- lapply(sheets, function(sheet_name) {
+    
+    readxl::read_excel(
+      data_dictionary_path,
+      sheet = sheet_name,
+      skip = 2
+    ) %>%
+      dplyr::mutate(
+        Tabelle = sheet_name
+      )
+    
+  }) %>%
+    dplyr::bind_rows()
+  
+  
+  einheiten <- meta %>%
+    dplyr::filter(
+      stringr::str_detect(Variablenname, "2$")
+    ) %>%
+    
+    dplyr::mutate(
+      
+      Variablenname = stringr::str_replace(
+        Variablenname,
+        "2$",
+        "1"
+      )
+    ) %>%
+    
+    
+    tidyr::separate_rows(
+      Werte,
+      sep = ",\\s*"
+    ) %>%
+    
+ 
+    tidyr::extract(
+      Werte,
+      into = c("Code", "Einheit"),
+      regex = "(-?\\d+)\\s*=\\s*(.*)"
+    ) %>%
+    
+    dplyr::mutate(
+      Code = as.numeric(Code),
+      
+    
+      Einheit = stringr::str_trim(Einheit),
+      #clean Unit-column (more than one unit per column)
+      # remove [] 
+      Einheit = stringr::str_remove_all(
+        Einheit,
+        "\\[|\\]"
+      ),
+      
+      # remove all after " o." 
+      Einheit = stringr::str_remove(
+        Einheit,
+        "\\s*o\\..*$"
+      ),
+      
+      # remove all after "=" e
+      Einheit = stringr::str_remove(
+        Einheit,
+        "=.*$"
+      ),
+      
+      
+      Einheit = stringr::str_trim(Einheit)
+    ) %>%
+    
+    dplyr::select(
+      Tabelle,
+      Variablenname,
+      Code,
+      Einheit
+    )
+  
+  
+  return(einheiten)
+}
+
 
 #Step 2 Define target unit (SI- Unit)
 add_si_unit_select_data_suep<-  function(einheiten) {
