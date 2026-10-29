@@ -31,32 +31,7 @@ harmonise_laboratory_select_data_suep <- function(data,
   return(data_harmonised)
 }
 
-#Step 1: Find all laboratory values and unit codes in dataset
-filter_variable_names_select_data_suep<- function(data) {
-  
-  # select tables with laboratory values
-  tables <- data[c("stv1", "stv2", "fuv2")]
-  
-# select coloumns with laboratory values
-  relevante_tabelle <- lapply(names(tables), function(tab_name) {
-    
-    df <- tables[[tab_name]]
-    
-    relevante_spalten <- names(df)[
-      !grepl("_uk|_scores", names(df), ignore.case = TRUE)
-    ]
-    
-    data.frame(
-      Tabelle = tab_name,
-      Spaltenname = relevante_spalten,
-      stringsAsFactors = FALSE
-    )
-  }) %>%
-    dplyr::bind_rows()
-  
-  return(relevante_tabelle)
-}
-
+#Step 1: 
 
 #Step 2 Define target unit (SI- Unit)
 add_si_unit_select_data_suep<-  function(einheiten) {
