@@ -167,10 +167,7 @@ filter_units <- function(data_dictionary_path) {
 #Step 3 Define target unit (SI- Unit)
 add_si_unit<-  function(einheiten) {
   
-  #si_table <- read.csv(
-  # "C:/laborwert_dictonary.csv",
-  # stringsAsFactors = FALSE, sep=";",  fileEncoding = "Windows-1252"
-  # )
+
   #create overview table with SI-Unit and molar mass for laboratory values
   si_table <- tibble::tribble(
     ~Name, ~Englisch, ~SI_Einheit, ~Stoffmenge, ~HAP, ~SUEP, ~Datensatz,
@@ -320,11 +317,7 @@ add_si_unit<-  function(einheiten) {
 
 add_factor_formula <- function(laborwerte) {
   
-  # read Conversion Matrix 
-  #conversion_matrix <- read.csv(
-    #"/faktormatrix.csv",
-   # stringsAsFactors = FALSE
- # )
+
   conversion_matrix <-  tibble::tribble(
      ~Einheit,~SI_Einheit,~Faktor,
 "mmol/L","mmol/L",1,
@@ -608,7 +601,7 @@ create_harmonised_dataset <- function(data,unit_table) {
   spalten_behalten <- c(
     rbind(
       laborwerte,
-      paste0(laborwerte, "_u")
+      paste0(laborwerte, "2$")
     )
   )
   
@@ -650,7 +643,7 @@ create_harmonised_dataset <- function(data,unit_table) {
         "export_psn",
         "mnpvislabel"
       )
-      #suffix = c(".stv1", ".stv2")
+   
     ) %>%
     dplyr::full_join(
       blood_gefiltert,
@@ -685,7 +678,7 @@ create_harmonised_dataset <- function(data,unit_table) {
   for (laborwert in laborwerte) {
     
     wert_spalte <- laborwert
-    einheit_spalte <- paste0(laborwert, "_u")
+    einheit_spalte <- paste0(laborwert, "2$")
     
     # Check whether both columns are present
     if (
