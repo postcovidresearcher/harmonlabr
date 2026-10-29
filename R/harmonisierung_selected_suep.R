@@ -35,7 +35,7 @@ harmonise_laboratory_select_data_suep <- function(data,
 }
 
 #Step 1: Find all laboratory values and unit codes in dataset
-filter_variable_names_select_data_suep(<- function(data) {
+filter_variable_names_select_data_suep<- function(data) {
   
   # select tables with laboratory values
   tables <- data[c("stv1", "stv2", "fuv2")]
@@ -61,7 +61,7 @@ filter_variable_names_select_data_suep(<- function(data) {
 }
 
 #Step 2: Filter unit for unit codes
-filter_units_select_data_suep( <-function(data_dictionary_path) {
+filter_units_select_data_suep <-function(data_dictionary_path) {
   
   
   sheets <- c("stv1", "stv2", "fuv2")
@@ -125,7 +125,7 @@ filter_units_select_data_suep( <-function(data_dictionary_path) {
 
 
 #Step 3 Define target unit (SI- Unit)
-add_si_unit_select_data_suep(<-  function(einheiten) {
+add_si_unit_select_data_suep<-  function(einheiten) {
   
    #si_table <- read.csv(
   # "C:/laborwert_dictonary.csv",
@@ -278,7 +278,7 @@ add_si_unit_select_data_suep(<-  function(einheiten) {
 
 
 #Step 4: Add conversion formula
-add_factor_formula_select_data_suep( <- function(laborwerte) {
+add_factor_formula_select_data_suep <- function(laborwerte) {
   
    # read Conversion Matrix 
   conversion_matrix <-  tibble::tribble(
