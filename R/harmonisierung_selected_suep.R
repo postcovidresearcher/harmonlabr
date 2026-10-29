@@ -17,7 +17,9 @@ library(purrr)
 library(readxl)
 
 #Functions-Harmonise laboratory data from the SUEP cohort
-harmonise_laboratory_select_data_suep <- function(data) {
+harmonise_laboratory_select_data_suep <- function(data,
+  data_dictionary_path
+) {
   
   variable_names <- filter_variable_names_select_data_suep(data)
   
