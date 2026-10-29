@@ -1,7 +1,12 @@
 # Project: Laboratory value harmonization NAPKON data HAP and SUEP cohort
 # Description:Harmonisation of all laboratory values from the HAP cohort to the specified SI units.
 # authors:Katharina Wendt
-
+#' Harmonise HAP laboratory data
+#'
+#' @param data A list containing cc01, cc02 and blut.
+#' @param data_dictionary_path Path to the Excel data dictionary.
+#' @return Harmonised laboratory data.
+#' @export
 ############################################################
 
 ############################################################
