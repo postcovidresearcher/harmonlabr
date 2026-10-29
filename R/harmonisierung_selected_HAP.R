@@ -321,14 +321,126 @@ add_si_unit_select_data_hap<-  function(einheiten) {
 #Step 4: Add conversion formula
 add_factor_formula_select_data_hap <- function(laborwerte) {
   
- # read Conversion Matrix 
-  conversion_matrix <- read.csv(
-    "C:/Users/Katha/OneDrive/Desktop/aid-pais/Napkon_Daten_1/Datenauswertung/Harmonisierung/harmonisierung/faktormatrix.csv",
-    stringsAsFactors = FALSE
-  )
-  
-  
- # preprocessing unit, matching spellings
+  conversion_matrix <-  tibble::tribble(
+     ~Einheit,~SI_Einheit,~Faktor,
+"mmol/L","mmol/L",1,
+"µmol/L","µmol/L",1,
+"nmol/L","nmol/L",1,
+"pmol/L","pmol/L",1,
+"g/L","g/L",1,
+"mg/L","mg/L",1,
+"µg/L","µg/L",1,
+"ng/L","ng/L",1,
+"µkat/L","µkat/L",1,
+"%","%",1,
+"mU/L","mU/L",1,
+"mIU/L","mIU/L",1,
+"IU/ml","IU/ml",1,
+"U/ml","U/ml",1,
+"U/L","U/L",1,
+"fl","fl",1,
+"s","s",1,
+"ml/min","ml/min",1,
+"mm/h","mm/h",1,
+"cmH2O","cmH2O",1,
+"kPA","kPA",1,
+"/µl","/µl",1,
+"10^9/L","10^9/L",1,
+"Verhältnis","%",1,
+"L/L","L/L",1,
+"pg","pg",1,
+"pg/ml","pg/ml",1,
+"mol/L","mmol/L",1000,
+"mmol/L","µmol/L",1000,
+"µmol/L","mmol/L",0.001,
+"nmol/L","µmol/L",0.001,
+"nmol/L","mmol/L",1e-06,
+"mmol/L","nmol/L",1e+06,
+"nmol/mL","µmol/L",1,
+"nmol/mL","nmol/L",1000,
+"nmol/mL","mmol/L",0.001,
+"mg/L","g/L",0.001,
+"µg/L","g/L",1e-06,
+"ng/L","g/L",1e-09,
+"mg/dL","g/L",0.01,
+"ng/mL","g/L",1e-06,
+"ng/dL","g/L",1e-08,
+"mg/mL","g/L",1,
+"g/dL","g/L",0.1,
+"µg/mL","mg/L",1,
+"ng/mL","µg/L",1,
+"mg/L","µg/L",1000,
+"mg/dL","mg/L",10,
+"g/L","mg/L",1000,
+"µg/L","mg/L",0.001,
+"ng/mL","mg/L",0.001,
+"d/L","g/L",1,
+"µg/dL","µg/L",10,
+"ng/dL","ng/L",10,
+"pg/dL","ng/L",0.01,
+"pg/L","ng/L",0.001,
+"µg/L","ng/L",1000,
+"pg/mL","ng/L",1,
+"µg/L","ng/mL",1,
+"mg/L","ng/mL",1000,
+"ng/L","ng/mL",0.001,
+"ng/dL","ng/mL",0.01,
+"ng/mL","ng/L",1000,
+"ng/L","pg/mL",1,
+"nkat/L","U/L",0.06,
+"µkat/L","U/L",60,
+"kU/L","U/L",1000,
+"U/L","µkat/L",0.01667,
+"nkat/L","µkat/L",0.001,
+"U/mL","IU/mL",1,
+"U/l","µg/L",1000,
+"µkat/l","µg/L",60000,
+"%","U/ml",0.01,
+"%","L/L",0.01,
+"mg/dL","mmol/L",10,
+"mg/L","mmol/L",1,
+"g/L","mmol/L",1000,
+"µg/L","nmol/L",1000,
+"ng/L","pmol/L",1000,
+"mg/dL","µmol/L",10000,
+"mg/L","µmol/L",1000,
+"µg/dL","nmol/L",10000,
+"pg/L","pmol/L",1000,
+"ng/mL","pmol/L",1000,
+"ng/mL","nmol/L",1000,
+"pmol/L","ng/L",1000,
+"nmol/L","ng/mL",1000,
+"nmol/L","mg/L",1e-06,
+"nmol/mL","g/L",1e-06,
+"pmol/L","µg/L",1e-06,
+"nmol/L","µg/L",0.001,
+"nmol/L","g/L",1e-09,
+"pmol/L","g/L",1e-12,
+"µmol/L","g/L",1e-06,
+"mmol/L","g/L",0.001,
+"fmol","pg",0.001,
+"1/pl","10^9/L",1000,
+"Tpt/l","10^9/L",1000,
+"Gpt/l","10^9/L",1,
+"10E9/l","10^9/L",1,
+"10E3/µ","10^9/L",1,
+"/nl","/µl",1000,
+"x10^3/µl","/µl",1000,
+"Ts/µl","/µl",1000,
+"x1E9/l","/µl",1000,
+"Gpt/l","/µl",1000,
+"/nl","10^9/L",1,
+"x10^3/µl","10^9/L",1,
+"x1E9/l","10^9/L",1,
+"/µl","10^9/L",0.001,
+"Ts/µl","10^9/L",0.001,
+"K/µl","10^9/L",1,
+"mmHg","kPA",0.133322,
+"mbar","cmH2O",1.01972,
+"mmHg","cmH2O",1.35951
+    
+)
+  # preprocessing unit, matching spellings
   unit_table <- laborwerte %>%
     dplyr::mutate(
       
@@ -345,13 +457,12 @@ add_factor_formula_select_data_hap <- function(laborwerte) {
     )
   
   
-# preprocessing unit, matching spellings
+  #  preprocessing unit, matching spellings
   conversion_matrix <- conversion_matrix %>%
     dplyr::mutate(
       Einheit_match = stringr::str_to_lower(Einheit),
       SI_match = stringr::str_to_lower(SI_Einheit)
     )
-  
   
   # add conversion factor
   unit_table <- unit_table %>%
@@ -493,7 +604,7 @@ create_harmonised_dataset_select_data_hap <- function(data,unit_table) {
   spalten_behalten <- c(
     rbind(
       laborwerte,
-      paste0(laborwerte, "_u")
+      paste0(laborwerte, "2$")
     )
   )
   
@@ -570,7 +681,7 @@ create_harmonised_dataset_select_data_hap <- function(data,unit_table) {
   for (laborwert in laborwerte) {
     
     wert_spalte <- laborwert
-    einheit_spalte <- paste0(laborwert, "_u")
+    einheit_spalte <- paste0(laborwert, "2$")
     
     # Check whether both columns are present
     if (
