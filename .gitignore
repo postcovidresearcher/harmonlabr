@@ -1,0 +1,52 @@
+
+# --------------------------------------------------
+# R-Dateien und RStudio
+# --------------------------------------------------
+
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+*.Rproj
+
+# --------------------------------------------------
+# renv
+# --------------------------------------------------
+
+# Die renv-Bibliothek nicht hochladen
+renv/library/
+renv/staging/
+
+# Die Lock-Datei renv.lock wird absichtlich NICHT ignoriert.
+# Sie soll in GitHub gespeichert werden.
+
+# --------------------------------------------------
+# Eingabedaten
+# --------------------------------------------------
+
+# Keine möglicherweise sensiblen Forschungsdaten hochladen
+data/import/*
+data/export/*
+
+# Ordnerstruktur trotzdem in Git behalten
+!data/import/.gitkeep
+!data/export/.gitkeep
+
+# --------------------------------------------------
+# Temporäre und erzeugte Dateien
+# --------------------------------------------------
+
+*.log
+*.tmp
+*.bak
+*.swp
+.DS_Store
+Thumbs.db
+
+# --------------------------------------------------
+# Umgebungsvariablen und Zugangsdaten
+# --------------------------------------------------
+
+.env
+.env.*
+!.env.example
