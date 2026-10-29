@@ -42,7 +42,7 @@ harmonise_laboratory_data__selected_hap <- function(
     definierte_variablen
 ) {
   
-  variable_names <- filter_variable_names_hap(
+  variable_names <- filter_variable_names__select_hap(
     data = data,
     definierte_variablen = definierte_variablen
   )
@@ -63,7 +63,7 @@ harmonise_laboratory_data__selected_hap <- function(
 
 
 
-filter_variable_names_hap <- function(
+filter_variable_names_select_hap <- function(
     data,
     definierte_variablen
 ) {
