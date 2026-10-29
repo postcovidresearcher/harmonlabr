@@ -21,13 +21,13 @@ harmonise_laboratory_data_hap <- function(
   data_dictionary_path
 ) {
   
-  unit <- filter_units(data_dictionary_path)
+  unit <- filter_units_hap(data_dictionary_path)
   
-  labvalue <- add_si_unit(unit)
+  labvalue <- add_si_unit_hap(unit)
   
-  conversion <- add_factor_formula(labvalue)
+  conversion <- add_factor_formula_hap(labvalue)
   
-  data_harmonised <- create_harmonised_dataset(
+  data_harmonised <- create_harmonised_dataset_hap(
     data,
     conversion
   )
