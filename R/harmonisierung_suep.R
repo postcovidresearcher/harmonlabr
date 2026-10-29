@@ -129,10 +129,7 @@ filter_units <-function(data_dictionary_path) {
 
 add_si_unit<-  function(einheiten) {
   
-#si_table <- read.csv(
-  # "C:/laborwert_dictonary.csv",
-  # stringsAsFactors = FALSE, sep=";",  fileEncoding = "Windows-1252"
-  # )
+
   
   #create overview table with SI-Unit and molar mass for laboratory values
  
@@ -285,11 +282,7 @@ add_si_unit<-  function(einheiten) {
 
 add_factor_formula <- function(laborwerte) {
   
-  # read Conversion Matrix 
-  #conversion_matrix <- read.csv(
-    #"/faktormatrix.csv",
-   # stringsAsFactors = FALSE
- # )
+
   conversion_matrix <-  tibble::tribble(
      ~Einheit,~SI_Einheit,~Faktor,
 "mmol/L","mmol/L",1
