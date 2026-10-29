@@ -36,13 +36,13 @@ harmonise_laboratory_data_hap <- function(
 }
 
 #selected HAP
-harmonise_laboratory_data__selected_hap <- function(
+harmonise_laboratory_data_selected_hap <- function(
     data,
     data_dictionary_path,
     definierte_variablen
 ) {
   
-  variable_names <- filter_variable_names__select_hap(
+  variable_names <- filter_variable_names_select_hap(
     data = data,
     definierte_variablen = definierte_variablen
   )
