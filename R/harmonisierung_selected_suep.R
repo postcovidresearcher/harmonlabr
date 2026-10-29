@@ -34,89 +34,28 @@ harmonise_laboratory_select_data_suep <- function(data,
 #Step 1: Filter unit for unit codes
 filter_units_select_data_suep <- function(data_dictionary_path) {
   
-  sheets <- c("_cc01", "_cc02", "_blut")
+   # select tables with laboratory values
+  tables <- data[c("stv1", "stv2", "fuv2")]
   
-  meta <- lapply(sheets, function(sheet_name) {
+  # select coloumns with laboratory values 
+  relevante_tabelle <- lapply(names(tables), function(tab_name) {
     
-    readxl::read_excel(
-      data_dictionary_path,
-      sheet = sheet_name,
-      skip = 2
-    ) %>%
-      dplyr::mutate(
-        Tabelle = sheet_name
-      )
+    df <- tables[[tab_name]]
     
+    relevante_spalten <- names(df)[
+      !grepl("_uk|_scores", names(df), ignore.case = TRUE)
+    ]
+    
+    data.frame(
+      Tabelle = tab_name,
+      Spaltenname = relevante_spalten,
+      stringsAsFactors = FALSE
+    )
   }) %>%
     dplyr::bind_rows()
   
-  
-  einheiten <- meta %>%
-    dplyr::filter(
-      stringr::str_detect(Variablenname, "2$")
-    ) %>%
-    
-    dplyr::mutate(
-      
-      Variablenname = stringr::str_replace(
-        Variablenname,
-        "2$",
-        "1"
-      )
-    ) %>%
-    
-    
-    tidyr::separate_rows(
-      Werte,
-      sep = ",\\s*"
-    ) %>%
-    
- 
-    tidyr::extract(
-      Werte,
-      into = c("Code", "Einheit"),
-      regex = "(-?\\d+)\\s*=\\s*(.*)"
-    ) %>%
-    
-    dplyr::mutate(
-      Code = as.numeric(Code),
-      
-    
-      Einheit = stringr::str_trim(Einheit),
-      #clean Unit-column (more than one unit per column)
-      # remove [] 
-      Einheit = stringr::str_remove_all(
-        Einheit,
-        "\\[|\\]"
-      ),
-      
-      # remove all after " o." 
-      Einheit = stringr::str_remove(
-        Einheit,
-        "\\s*o\\..*$"
-      ),
-      
-      # remove all after "=" e
-      Einheit = stringr::str_remove(
-        Einheit,
-        "=.*$"
-      ),
-      
-      
-      Einheit = stringr::str_trim(Einheit)
-    ) %>%
-    
-    dplyr::select(
-      Tabelle,
-      Variablenname,
-      Code,
-      Einheit
-    )
-  
-  
-  return(einheiten)
+  return(relevante_tabelle)
 }
-
 
 #Step 2 Define target unit (SI- Unit)
 add_si_unit_select_data_suep<-  function(einheiten) {
