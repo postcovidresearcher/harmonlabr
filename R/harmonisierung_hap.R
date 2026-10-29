@@ -16,9 +16,10 @@ library(purrr)
 library(readxl)
 
 #Functions-Harmonise laboratory data from the HAP cohort
-harmonise_laboratory_data_hap <- function(data) {
-  
-  variable_names <- filter_variable_names(data)
+harmonise_laboratory_data_hap <- function(
+  data,
+  data_dictionary_path
+) {
   
   unit <- filter_units(data_dictionary_path)
   
@@ -26,7 +27,10 @@ harmonise_laboratory_data_hap <- function(data) {
   
   conversion <- add_factor_formula(labvalue)
   
-  data_harmonised <- create_harmonised_dataset(data, conversion)
+  data_harmonised <- create_harmonised_dataset(
+    data,
+    conversion
+  )
   
   return(data_harmonised)
 }
