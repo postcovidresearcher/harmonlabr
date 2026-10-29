@@ -20,21 +20,21 @@ library(readxl)
 #Functions-Harmonise laboratory data from the HAP cohort
 harmonise_laboratory_select_data_hap <- function(data) {
   
-  variable_names <- filter_variable_names(data)
+  variable_names <- filter_variable_names_select_data_hap(data)
   
-  unit <- filter_units(data_dictionary_path)
+  unit <- filter_units_select_data_hap(data_dictionary_path)
   
-  labvalue <- add_si_unit(unit)
+  labvalue <- add_si_unit_select_data_hap(unit)
   
-  conversion <- add_factor_formula(labvalue)
+  conversion <- add_factor_formula_select_data_hap(labvalue)
   
-  data_harmonised <- create_harmonised_dataset(data, conversion)
+  data_harmonised <- create_harmonised_dataset_select_data_hap(data, conversion)
   
   return(data_harmonised)
 }
 
 #Step 1: Find all laboratory values and unit codes in dataset
-filter_variable_names <- function(data) {
+filter_variable_names_select_data_hap <- function(data) {
   
 # select tables with laboratory values
   tables <- data[c("cc01", "cc02", "blut")]
@@ -77,7 +77,7 @@ filter_variable_names <- function(data) {
 
 
 #Step 2: Filter unit for unit codes
-filter_units <- function(data_dictionary_path) {
+filter_units_select_data_hap <- function(data_dictionary_path) {
   
   sheets <- c("_cc01", "_cc02", "_blut")
   
@@ -164,7 +164,7 @@ filter_units <- function(data_dictionary_path) {
 }
 
 #Step 3 Define target unit (SI- Unit)
-add_si_unit<-  function(einheiten) {
+add_si_unit_select_data_hap<-  function(einheiten) {
   
    #si_table <- read.csv(
   # "C:/laborwert_dictonary.csv",
@@ -319,7 +319,7 @@ add_si_unit<-  function(einheiten) {
 
 
 #Step 4: Add conversion formula
-add_factor_formula <- function(laborwerte) {
+add_factor_formula_select_data_hap <- function(laborwerte) {
   
  # read Conversion Matrix 
   conversion_matrix <- read.csv(
@@ -414,7 +414,7 @@ add_factor_formula <- function(laborwerte) {
 
 
 #Step 5: Laboratory conversion
-create_harmonised_dataset <- function(data,unit_table) {
+create_harmonised_dataset_select_data_hap <- function(data,unit_table) {
   
   # ---------------------------------------------------------
   # 1.Define relevant table
