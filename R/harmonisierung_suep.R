@@ -21,20 +21,19 @@ harmonise_laboratory_data_suep <- function(
   data_dictionary_path
 ) {
   
-  unit <- filter_units(data_dictionary_path)
+  unit_suep <- filter_units_suep(data_dictionary_path)
   
-  labvalue <- add_si_unit(unit)
+  labvalue_suep <- add_si_unit_suep(unit_suep)
   
-  conversion <- add_factor_formula(labvalue)
+  conversion_suep <- add_factor_formula_suep(labvalue_suep)
   
-  data_harmonised <- create_harmonised_dataset(
-    data,
-    conversion
+  data_harmonised_suep <- create_harmonised_dataset_suep(
+    data = data,
+    unit_table = conversion_suep
   )
   
-  return(data_harmonised)
+  return(data_harmonised_suep)
 }
-
 #Step 1: Find all laboratory values and unit codes in dataset
 filter_variable_names_suep<- function(data) {
   
