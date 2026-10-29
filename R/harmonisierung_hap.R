@@ -47,15 +47,17 @@ harmonise_laboratory_data_selected_hap <- function(
     definierte_variablen = definierte_variablen
   )
   
-  unit <- filter_units(data_dictionary_path)
-  labvalue <- add_si_unit(unit)
-  conversion <- add_factor_formula(labvalue)
+  unit <- filter_units_hap(data_dictionary_path)
   
-  data_harmonised <- create_harmonised_dataset(
-    data = data,
-    unit_table = conversion,
-    variable_names = variable_names
+  labvalue <- add_si_unit_hap(unit)
+  
+  conversion <- add_factor_formula_hap(labvalue)
+  
+  data_harmonised <- create_harmonised_dataset_hap(
+    data,
+    conversion
   )
+  
   
   return(data_harmonised)
 }
