@@ -36,7 +36,7 @@ harmonise_laboratory_data_hap <- function(
 }
 
 #Step 1: Find all laboratory values and unit codes in dataset
-filter_variable_names <- function(data) {
+filter_variable_names_hap <- function(data) {
   
   # select tables with laboratory values
   tables <- data[c("cc01", "cc02", "blut")]
@@ -79,7 +79,7 @@ filter_variable_names <- function(data) {
 
 
 #Step 2: Filter unit for unit codes
-filter_units <- function(data_dictionary_path) {
+filter_units_hap <- function(data_dictionary_path) {
   
   sheets <- c("_cc01", "_cc02", "_blut")
   
@@ -165,7 +165,7 @@ filter_units <- function(data_dictionary_path) {
 }
 
 #Step 3 Define target unit (SI- Unit)
-add_si_unit<-  function(einheiten) {
+add_si_unit_hap<-  function(einheiten) {
   
 
   #create overview table with SI-Unit and molar mass for laboratory values
@@ -315,7 +315,7 @@ add_si_unit<-  function(einheiten) {
 
 #Step 4: Add conversion formula
 
-add_factor_formula <- function(laborwerte) {
+add_factor_formula_hap <- function(laborwerte) {
   
 
   conversion_matrix <-  tibble::tribble(
@@ -523,7 +523,7 @@ add_factor_formula <- function(laborwerte) {
 
 
 #Step 5: Laboratory conversion
-create_harmonised_dataset <- function(data,unit_table) {
+create_harmonised_dataset_hap <- function(data,unit_table) {
 
   
 #Define relevant table
