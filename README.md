@@ -36,7 +36,9 @@ data <- zip_file_path %>%
 data_dictionary_path <- "data/import/NAME_OF_DataDictonary_FILE.xlsx"
 
 # 🧪 Run laboratory harmonisation 
-data_harmonised <- harmonise_laboratory_data_hap(data) 
+data_harmonised <- harmonise_laboratory_data_hap(data = data,
+  data_dictionary_path = data_dictionary_path
+)
 
   #harmonise_laboratory_data_suep(data)
 #or harmonise_laboratory_data_hap(data)
