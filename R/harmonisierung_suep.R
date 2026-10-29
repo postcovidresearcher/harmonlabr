@@ -259,7 +259,7 @@ add_si_unit<-  function(einheiten) {
   
   si_table <- si_table %>%
     dplyr::rename(
-      Variablenname = HAP
+      Variablenname = SUEP
     ) %>%
     dplyr::select(
       Variablenname,
