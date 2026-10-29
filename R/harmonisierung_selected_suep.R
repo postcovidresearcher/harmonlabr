@@ -20,9 +20,6 @@ library(readxl)
 harmonise_laboratory_select_data_suep <- function(data,
   data_dictionary_path
 ) {
-  
-  variable_names <- filter_variable_names_select_data_suep(data)
-  
   unit <- filter_units_select_data_suep(data_dictionary_path)
   
   labvalue <- add_si_unit_select_data_suep(unit)
@@ -60,71 +57,8 @@ filter_variable_names_select_data_suep<- function(data) {
   return(relevante_tabelle)
 }
 
-#Step 2: Filter unit for unit codes
-filter_units_select_data_suep <-function(data_dictionary_path) {
-  
-  
-  sheets <- c("stv1", "stv2", "fuv2")
-  
-  # Data Dictionary aus allen drei Sheets einlesen
-  meta <- lapply(sheets, function(sheet_name) {
-    
-    readxl::read_excel(
-      data_dictionary_path,
-      sheet = sheet_name,
-      skip = 2
-    ) %>%
-      dplyr::mutate(
-        Tabelle = sheet_name
-      )
-    
-  }) %>%
-    dplyr::bind_rows()
-  
-  
-  einheiten <- meta %>%
-    dplyr::filter(
-      stringr::str_detect(Variablenname, "_u$")
-    ) %>%
-    
-    dplyr::mutate(
-      Variablenname = stringr::str_remove(
-        Variablenname,
-        "_u$"
-      )
-    ) %>%
-    
-    tidyr::separate_rows(
-      Werte,
-      sep = ",\\s*(?=\\d+\\s*=)"
-    ) %>%
-    
-    
-    dplyr::mutate(
-      Code = stringr::str_trim(
-        stringr::str_extract(Werte, "^\\d+")
-      ),
-      Einheit = stringr::str_trim(
-        stringr::str_remove(
-          Werte,
-          "^\\d+\\s*=\\s*"
-        )
-      )
-    ) %>%
-    
-    dplyr::select(
-      Tabelle,
-      Variablenname,
-      Code,
-      Einheit
-    )
-  
-  
-  return(einheiten)
-}
 
-
-#Step 3 Define target unit (SI- Unit)
+#Step 2 Define target unit (SI- Unit)
 add_si_unit_select_data_suep<-  function(einheiten) {
   
    #si_table <- read.csv(
@@ -277,7 +211,7 @@ add_si_unit_select_data_suep<-  function(einheiten) {
 }
 
 
-#Step 4: Add conversion formula
+#Step 3: Add conversion formula
 add_factor_formula_select_data_suep <- function(laborwerte) {
   
    # read Conversion Matrix 
@@ -483,7 +417,7 @@ add_factor_formula_select_data_suep <- function(laborwerte) {
 } 
 
 
-#Step 5: Laboratory conversion
+#Step 4: Laboratory conversion
 create_harmonised_dataset_select_data_suep <- function(data,unit_table) {
 
   #Define relevant table
