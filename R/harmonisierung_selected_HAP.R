@@ -18,7 +18,9 @@ library(purrr)
 library(readxl)
 
 #Functions-Harmonise laboratory data from the HAP cohort
-harmonise_laboratory_select_data_hap <- function(data) {
+harmonise_laboratory_select_data_hap <- function(data,
+  data_dictionary_path
+) {
   
   variable_names <- filter_variable_names_select_data_hap(data)
   
