@@ -35,6 +35,96 @@ harmonise_laboratory_data_hap <- function(
   return(data_harmonised)
 }
 
+#selected HAP
+harmonise_laboratory_data__selected_hap <- function(
+    data,
+    data_dictionary_path,
+    definierte_variablen
+) {
+  
+  variable_names <- filter_variable_names_hap(
+    data = data,
+    definierte_variablen = definierte_variablen
+  )
+  
+  unit <- filter_units(data_dictionary_path)
+  labvalue <- add_si_unit(unit)
+  conversion <- add_factor_formula(labvalue)
+  
+  data_harmonised <- create_harmonised_dataset(
+    data = data,
+    unit_table = conversion,
+    variable_names = variable_names
+  )
+  
+  return(data_harmonised)
+}
+
+
+
+
+filter_variable_names_hap <- function(
+    data,
+    definierte_variablen
+) {
+  
+  # Falls Variablennamen ohne Endung übergeben werden,
+  # wird die Endung 1 ergänzt
+  wert_variablen <- ifelse(
+    stringr::str_detect(definierte_variablen, "[12]$"),
+    stringr::str_replace(definierte_variablen, "[12]$", "1"),
+    paste0(definierte_variablen, "1")
+  )
+  
+  # Zur Wertespalte jeweils die Einheitsspalte erzeugen
+  einheit_variablen <- stringr::str_replace(
+    wert_variablen,
+    "1$",
+    "2"
+  )
+  
+  # Nur die gewünschten Variablen verwenden
+  gewuenschte_variablen <- c(
+    wert_variablen,
+    einheit_variablen
+  )
+  
+  # Tabellen mit Laborwerten
+  tabellen <- data[c("cc01", "cc02", "blut")]
+  
+  relevante_tabelle <- lapply(
+    names(tabellen),
+    function(tab_name) {
+      
+      df <- tabellen[[tab_name]]
+      
+      # Nur gewünschte Spalten auswählen,
+      # vorhandene Spalten werden automatisch berücksichtigt
+      relevante_spalten <- intersect(
+        names(df),
+        gewuenschte_variablen
+      )
+      
+      if (length(relevante_spalten) == 0) {
+        return(NULL)
+      }
+      
+      data.frame(
+        Tabelle = tab_name,
+        Spaltenname = relevante_spalten,
+        stringsAsFactors = FALSE
+      )
+    }
+  ) %>%
+    dplyr::bind_rows()
+  
+  return(relevante_tabelle)
+}
+
+
+
+
+
 #Step 1: Find all laboratory values and unit codes in dataset
 filter_variable_names_hap <- function(data) {
   
