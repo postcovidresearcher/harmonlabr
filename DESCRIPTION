@@ -7,7 +7,7 @@ Authors@R:
              family = "Wendt",
              role = c("aut"),
              email = "katharina.wendt@plri.de",
-             comment = c(ORCID = "0009-0005-1169-7063")),
+             comment = c(ORCID = "0009-0005-1169-7063"))
       
       )
 Description: Import, harmonisation and export functions for SUEP, HAP data.
