@@ -10,83 +10,134 @@
 # 1. Setup
 ##########################################################
 
-# load packages
+# R/harmonisierung_selected_HAP.R
+
+# ------------------------------------------------------------
+# Projekt: Vorausgewählte HAP-Laborwerte harmonisieren
+# ------------------------------------------------------------
+
 library(dplyr)
 library(stringr)
 library(tidyr)
 library(purrr)
 library(readxl)
 
-#Functions-Harmonise laboratory data from the HAP cohort
-harmonise_laboratory_select_data_hap <- function(data,
+# ------------------------------------------------------------
+# Hauptfunktion
+# ------------------------------------------------------------
+
+harmonise_laboratory_select_data_hap <- function(
+  data,
   data_dictionary_path
 ) {
   
-  variable_names <- filter_variable_names_select_data_hap(data)
+  if (!is.list(data)) {
+    stop("data muss eine Liste mit Tabellen sein.")
+  }
   
-  unit <- filter_units_select_data_hap(data_dictionary_path)
+  if (is.null(names(data)) || any(names(data) == "")) {
+    stop(
+      "data muss eine benannte Liste sein, ",
+      "zum Beispiel list(cc01 = ..., cc02 = ...)."
+    )
+  }
   
+  if (length(data) == 0) {
+    stop("Es wurden keine Tabellen übergeben.")
+  }
+  
+  # Einheitencodes aus dem Data Dictionary lesen
+  unit <- filter_units_select_data_hap(
+    data_dictionary_path = data_dictionary_path
+  )
+  
+  # Nur die Variablen verwenden, die tatsächlich in data vorhanden sind
+  ausgewaehlte_variablen <- unique(
+    unlist(
+      lapply(data, function(tabelle) {
+        
+        namen <- names(tabelle)
+        
+        # Laborwert-Spalten enden bei HAP auf 1
+        namen[
+          stringr::str_detect(namen, "1$")
+        ]
+      })
+    )
+  )
+  
+  if (length(ausgewaehlte_variablen) == 0) {
+    stop(
+      "Keine Laborwertspalten gefunden. ",
+      "Die Laborwertspalten müssen bei HAP auf '1' enden."
+    )
+  }
+  
+  # Data Dictionary auf die Auswahl reduzieren
+  unit <- unit %>%
+    dplyr::filter(
+      Variablenname %in% ausgewaehlte_variablen
+    )
+  
+  if (nrow(unit) == 0) {
+    stop(
+      "Für die ausgewählten Laborvariablen wurden ",
+      "keine Einheiten im Data Dictionary gefunden."
+    )
+  }
+  
+  # Ziel-SI-Einheiten ergänzen
   labvalue <- add_si_unit_select_data_hap(unit)
   
+  # Umrechnungsfaktoren ergänzen
   conversion <- add_factor_formula_select_data_hap(labvalue)
   
-  data_harmonised <- create_harmonised_dataset_select_data_hap(data, conversion)
+  # Harmonisierung durchführen
+  data_harmonised <- create_harmonised_dataset_select_data_hap(
+    data = data,
+    unit_table = conversion
+  )
   
-  return(data_harmonised)
+  data_harmonised
 }
 
-#Step 1: Find all laboratory values and unit codes in dataset
-filter_variable_names_select_data_hap <- function(data) {
+
+# ------------------------------------------------------------
+# Data Dictionary einlesen
+# ------------------------------------------------------------
+
+filter_units_select_data_hap <- function(
+  data_dictionary_path
+) {
   
-# select tables with laboratory values
-  tables <- data[c("cc01", "cc02", "blut")]
+  sheets <- c(
+    "_cc01",
+    "_cc02",
+    "_blut"
+  )
   
- # select coloumns with laboratory values
-  relevante_tabelle <- lapply(names(tables), function(tab_name) {
-    
-    df <- tables[[tab_name]]
-    
-  # remove specific columns (variables with the same suffix)
-    df <- df %>%
-      dplyr::select(
-        -dplyr::any_of(c(
-          "labcc_0011",
-          "labcc_0012",
-          "lab_0011",
-          "lab_0012",
-          "lab_0091",
-          "lab_0181",
-          "lab_0241"
-        ))
-      )
-    
-    # keep columns with suffix 1 (laboratory value) or 2 (value unit)
-    relevante_spalten <- names(df)[
-      stringr::str_detect(names(df), "[12]$")
-    ]
-    
-    data.frame(
-      Tabelle = tab_name,
-      Spaltenname = relevante_spalten,
-      stringsAsFactors = FALSE
+  vorhandene_sheets <- readxl::excel_sheets(
+    data_dictionary_path
+  )
+  
+  fehlende_sheets <- setdiff(
+    sheets,
+    vorhandene_sheets
+  )
+  
+  if (length(fehlende_sheets) > 0) {
+    stop(
+      "Folgende Excel-Sheets fehlen: ",
+      paste(fehlende_sheets, collapse = ", "),
+      "\nVorhandene Sheets: ",
+      paste(vorhandene_sheets, collapse = ", ")
     )
-    #create a table with all detectet columns ( values and values units)   
-  }) %>%
-    dplyr::bind_rows()
-  
-  return(relevante_tabelle)
-}
-
-
-#Step 2: Filter unit for unit codes
-filter_units_select_data_hap <- function(data_dictionary_path) {
-  
-  sheets <- c("_cc01", "_cc02", "_blut")
+  }
   
   meta <- lapply(sheets, function(sheet_name) {
     
     readxl::read_excel(
-      data_dictionary_path,
+      path = data_dictionary_path,
       sheet = sheet_name,
       skip = 2
     ) %>%
@@ -97,63 +148,65 @@ filter_units_select_data_hap <- function(data_dictionary_path) {
   }) %>%
     dplyr::bind_rows()
   
+  erforderliche_spalten <- c(
+    "Variablenname",
+    "Werte",
+    "Tabelle"
+  )
+  
+  fehlende_spalten <- setdiff(
+    erforderliche_spalten,
+    names(meta)
+  )
+  
+  if (length(fehlende_spalten) > 0) {
+    stop(
+      "Folgende Spalten fehlen im Data Dictionary: ",
+      paste(fehlende_spalten, collapse = ", ")
+    )
+  }
   
   einheiten <- meta %>%
     dplyr::filter(
-      stringr::str_detect(Variablenname, "2$")
+      stringr::str_detect(
+        Variablenname,
+        "2$"
+      )
     ) %>%
-    
     dplyr::mutate(
-     
+      # Aus labcc_0032 wird labcc_0031
       Variablenname = stringr::str_replace(
         Variablenname,
         "2$",
         "1"
       )
     ) %>%
-    
-  
     tidyr::separate_rows(
       Werte,
       sep = ",\\s*"
     ) %>%
-    
-   
     tidyr::extract(
       Werte,
       into = c("Code", "Einheit"),
       regex = "(-?\\d+)\\s*=\\s*(.*)"
     ) %>%
-    
     dplyr::mutate(
       Code = as.numeric(Code),
-      
-     
       Einheit = stringr::str_trim(Einheit),
-      
-     #clean Unit-column (more than one unit per column)
-      # remove []
       Einheit = stringr::str_remove_all(
         Einheit,
         "\\[|\\]"
       ),
-      
-    # remove all after " o." 
       Einheit = stringr::str_remove(
         Einheit,
         "\\s*o\\..*$"
       ),
-      
-    # remove all after "=" 
       Einheit = stringr::str_remove(
         Einheit,
         "=.*$"
       ),
-      
-     
       Einheit = stringr::str_trim(Einheit)
     ) %>%
-    
     dplyr::select(
       Tabelle,
       Variablenname,
@@ -161,17 +214,17 @@ filter_units_select_data_hap <- function(data_dictionary_path) {
       Einheit
     )
   
-  
-  return(einheiten)
+  einheiten
 }
 
-#Step 3 Define target unit (SI- Unit)
-add_si_unit_select_data_hap<-  function(einheiten) {
-  
-   #si_table <- read.csv(
-  # "C:/laborwert_dictonary.csv",
-  # stringsAsFactors = FALSE, sep=";",  fileEncoding = "Windows-1252"
-  # )
+
+# ------------------------------------------------------------
+# SI-Einheiten ergänzen
+# ------------------------------------------------------------
+
+add_si_unit_select_data_hap <- function(
+  einheiten
+) {
   
   #create overview table with SI-Unit and molar mass for laboratory values
   
@@ -294,7 +347,8 @@ add_si_unit_select_data_hap<-  function(einheiten) {
   
   
   
-   #combine SI-unit and molar mass with datatable
+  )
+  
   si_table <- si_table %>%
     dplyr::rename(
       Variablenname = HAP
@@ -309,14 +363,12 @@ add_si_unit_select_data_hap<-  function(einheiten) {
       Variablenname != ""
     )
   
-  laborwerte <- einheiten %>%
+  einheiten %>%
     dplyr::left_join(
       si_table,
       by = "Variablenname",
       relationship = "many-to-many"
     )
-  
-  return(laborwerte)
 }
 
 
@@ -442,31 +494,34 @@ add_factor_formula_select_data_hap <- function(laborwerte) {
 "mmHg","cmH2O",1.35951
     
 )
-  # preprocessing unit, matching spellings
+  
   unit_table <- laborwerte %>%
     dplyr::mutate(
-      
       Einheit_match = Einheit %>%
         stringr::str_to_lower() %>%
+        stringr::str_trim() %>%
         stringr::str_remove("^\\[|\\]$") %>%
-        stringr::str_split(" o\\.|oder|/o\\.") %>%
+        stringr::str_split(
+          " o\\.|oder|/o\\."
+        ) %>%
         purrr::map_chr(~ .x[1]) %>%
         stringr::str_trim(),
       
-      SI_match = `SI_Einheit` %>%
+      SI_match = SI_Einheit %>%
         stringr::str_to_lower() %>%
         stringr::str_trim()
     )
   
-  
-  #  preprocessing unit, matching spellings
   conversion_matrix <- conversion_matrix %>%
     dplyr::mutate(
-      Einheit_match = stringr::str_to_lower(Einheit),
-      SI_match = stringr::str_to_lower(SI_Einheit)
+      Einheit_match = stringr::str_to_lower(
+        Einheit
+      ),
+      SI_match = stringr::str_to_lower(
+        SI_Einheit
+      )
     )
   
-  # add conversion factor
   unit_table <- unit_table %>%
     dplyr::left_join(
       conversion_matrix %>%
@@ -480,25 +535,28 @@ add_factor_formula_select_data_hap <- function(laborwerte) {
         "SI_match"
       )
     ) %>%
-    dplyr::select(
-      -Einheit_match,
-      -SI_match
-    )
-  
-  
-# define conversion formula for molare mass
-  unit_table <- unit_table %>%
     dplyr::mutate(
-      
       Typ_von = dplyr::case_when(
-        stringr::str_detect(Einheit, "mol") ~ "Stoffmenge",
-        stringr::str_detect(Einheit, "g") ~ "Masse",
+        stringr::str_detect(
+          Einheit,
+          "mol"
+        ) ~ "Stoffmenge",
+        stringr::str_detect(
+          Einheit,
+          "g"
+        ) ~ "Masse",
         TRUE ~ "Sonstiges"
       ),
       
       Typ_nach = dplyr::case_when(
-        stringr::str_detect(SI_Einheit, "mol") ~ "Stoffmenge",
-        stringr::str_detect(SI_Einheit, "g") ~ "Masse",
+        stringr::str_detect(
+          SI_Einheit,
+          "mol"
+        ) ~ "Stoffmenge",
+        stringr::str_detect(
+          SI_Einheit,
+          "g"
+        ) ~ "Masse",
         TRUE ~ "Sonstiges"
       ),
       
@@ -511,64 +569,66 @@ add_factor_formula_select_data_hap <- function(laborwerte) {
           Typ_nach == "Stoffmenge" ~
           "Faktor / Stoffmenge",
         
-        TRUE ~
-          "Faktor"
+        TRUE ~ "Faktor"
       )
     ) %>%
     dplyr::select(
+      -Einheit_match,
+      -SI_match,
       -Typ_von,
       -Typ_nach
     )
   
-  
-  return(unit_table)
-  
-} 
+  unit_table
+}
 
 
-#Step 5: Laboratory conversion
-create_harmonised_dataset_select_data_hap <- function(data,unit_table) {
+# ------------------------------------------------------------
+# Harmonisierung der ausgewählten Tabellen
+# ------------------------------------------------------------
+
+create_harmonised_dataset_select_data_hap <- function(
+  data,
+  unit_table
+) {
   
-  # ---------------------------------------------------------
-  # 1.Define relevant table
-  # ---------------------------------------------------------
-  cc01 <- data$cc01
-  cc02 <- data$cc02
-  blood <- data$blut
+  erlaubte_tabellen <- c(
+    "cc01",
+    "cc02",
+    "blut"
+  )
   
+  tabellen <- intersect(
+    erlaubte_tabellen,
+    names(data)
+  )
   
-  # ---------------------------------------------------------
-  # 2. change decimal separator
-  # ---------------------------------------------------------
-  
-  cc01 <- cc01 %>%
-    dplyr::mutate(
-      dplyr::across(
-        dplyr::where(is.character),
-        ~ gsub(",", ".", .x)
-      )
+  if (length(tabellen) == 0) {
+    stop(
+      "Keine HAP-Tabelle gefunden. ",
+      "Erwartet werden cc01, cc02 oder blut."
     )
+  }
   
-  cc02 <- cc02 %>%
-    dplyr::mutate(
-      dplyr::across(
-        dplyr::where(is.character),
-        ~ gsub(",", ".", .x)
-      )
-    )
+  tabellen_daten <- lapply(
+    data[tabellen],
+    function(tabelle) {
+      
+      if (!is.data.frame(tabelle)) {
+        stop("Eine Eingabe ist kein data.frame.")
+      }
+      
+      tabelle %>%
+        dplyr::mutate(
+          dplyr::across(
+            dplyr::where(is.character),
+            ~ gsub(",", ".", .x)
+          )
+        )
+    }
+  )
   
-  blood <- blood %>%
-    dplyr::mutate(
-      dplyr::across(
-        dplyr::where(is.character),
-        ~ gsub(",", ".", .x)
-      )
-    )
-  
-  
-  # ---------------------------------------------------------
-  # 3. keep relevant timepoints
-  # ---------------------------------------------------------
+  names(tabellen_daten) <- tabellen
   
   relevante_zeitpunkte <- c(
     "Screening / V1",
@@ -577,221 +637,171 @@ create_harmonised_dataset_select_data_hap <- function(data,unit_table) {
     "Follow-Up M12"
   )
   
-  cc01 <- cc01 %>%
-    dplyr::filter(
-      mnpvislabel %in% relevante_zeitpunkte
-    )
-  
-  cc02 <- cc02 %>%
-    dplyr::filter(
-      mnpvislabel %in% relevante_zeitpunkte
-    )
-  
-  blood <- blood %>%
-    dplyr::filter(
-      mnpvislabel %in% relevante_zeitpunkte
-    )
-  
-  
-  # ---------------------------------------------------------
-  # 4. Determining laboratory values from a conversion table
-  # ---------------------------------------------------------
+  tabellen_daten <- lapply(
+    tabellen_daten,
+    function(tabelle) {
+      
+      if ("mnpvislabel" %in% names(tabelle)) {
+        tabelle %>%
+          dplyr::filter(
+            mnpvislabel %in% relevante_zeitpunkte
+          )
+      } else {
+        tabelle
+      }
+    }
+  )
   
   laborwerte <- unique(
     unit_table$Variablenname
   )
   
+  if (length(laborwerte) == 0) {
+    stop("Keine Laborvariablen zur Harmonisierung gefunden.")
+  }
   
-  # Wertvariable + zugehörige Einheitvariable
-  spalten_behalten <- c(
-    rbind(
-      laborwerte,
-      paste0(laborwerte, "2$")
-    )
+  # Für HAP: Wert endet auf 1, Einheit endet auf 2
+  einheitsspalten <- sub(
+    "1$",
+    "2",
+    laborwerte
   )
   
+  spalten_behalten <- c(
+    "export_psn",
+    "mnpvislabel",
+    laborwerte,
+    einheitsspalten
+  )
   
-  # ---------------------------------------------------------
-  # 5. Keep only the relevant columns from the three tables
-  # ---------------------------------------------------------
+  tabellen_gefiltert <- lapply(
+    tabellen_daten,
+    function(tabelle) {
+      
+      tabelle %>%
+        dplyr::select(
+          dplyr::any_of(spalten_behalten)
+        )
+    }
+  )
   
-  cco1_gefiltert <- cc01 %>%
-    dplyr::select(
-      export_psn,
-      mnpvislabel,
-      dplyr::any_of(spalten_behalten)
-    )
+  # Tabellen untereinander verbinden.
+  # Dadurch entstehen keine .x/.y-Spalten.
+  labor_gesamt <- dplyr::bind_rows(
+    tabellen_gefiltert,
+    .id = "Quelltabelle"
+  )
   
-  cco2_gefiltert <- cc02 %>%
-    dplyr::select(
-      export_psn,
-      mnpvislabel,
-      dplyr::any_of(spalten_behalten)
-    )
-  
-  blood_gefiltert <- blood %>%
-    dplyr::select(
-      export_psn,
-      mnpvislabel,
-      dplyr::any_of(spalten_behalten)
-    )
-  
-  
-  # ---------------------------------------------------------
-  # 6. Merging tables
-  # ---------------------------------------------------------
-  
-  lab_hap_gesamt <- cco1_gefiltert %>%
-    dplyr::full_join(
-      cco2_gefiltert,
-      by = c(
-        "export_psn",
-        "mnpvislabel"
-      ),
-      suffix = c(".blood", "cc01", ".cc02")
-    ) %>%
-    dplyr::full_join(
-      blood_gefiltert,
-      by = c(
-        "export_psn",
-        "mnpvislabel"
-      )
-    )
-  
-  
-  # ---------------------------------------------------------
-  # 7. Clean up the formula
-  # ---------------------------------------------------------
-  
-  Konvertierungstabelle <- unit_table %>%
+  konvertierungstabelle <- unit_table %>%
     dplyr::mutate(
       Formel = trimws(Formel)
     )
   
-  
-  # ---------------------------------------------------------
-  # 8.  Copy dataset
-  # ---------------------------------------------------------
-  
-  Lab_hap_gesamt_konvertiert <- lab_hap_gesamt
-  
-  
-  # ---------------------------------------------------------
-  # 9.conversion
-  # ---------------------------------------------------------
+  ergebnis <- labor_gesamt
   
   for (laborwert in laborwerte) {
     
     wert_spalte <- laborwert
-    einheit_spalte <- paste0(laborwert, "2$")
     
-    # Check whether both columns are present
-    if (
-      wert_spalte %in% names(Lab_hap_gesamt_konvertiert) &&
-      einheit_spalte %in% names(Lab_hap_gesamt_konvertiert)
-    ) {
+    einheit_spalte <- sub(
+      "1$",
+      "2",
+      laborwert
+    )
+    
+    if (!all(
+      c(wert_spalte, einheit_spalte) %in%
+        names(ergebnis)
+    )) {
+      next
+    }
+    
+    for (i in seq_len(nrow(ergebnis))) {
       
-      for (i in seq_len(nrow(Lab_hap_gesamt_konvertiert))) {
-        
-        # Unitcode
-        code <- as.character(
-          Lab_hap_gesamt_konvertiert[[einheit_spalte]][i]
+      code <- as.character(
+        ergebnis[[einheit_spalte]][i]
+      )
+      
+      regel <- konvertierungstabelle %>%
+        dplyr::filter(
+          Variablenname == laborwert,
+          as.character(Code) == code
         )
-        
-        # Find a suitable rule
-        regel <- Konvertierungstabelle %>%
-          dplyr::filter(
-            Variablenname == laborwert,
-            as.character(Code) == code
-          )
-        
-        # Only if there is a suitable rule
-        if (nrow(regel) > 0) {
-          
-          # laboratory value
-          wert <- suppressWarnings(
-            as.numeric(
-              gsub(
-                ",",
-                ".",
-                as.character(
-                  Lab_hap_gesamt_konvertiert[[wert_spalte]][i]
-                )
-              )
-            )
-          )
-          
-          # factor
-          faktor <- suppressWarnings(
-            as.numeric(
-              as.character(regel$Faktor[1])
-            )
-          )
-          
-          # molare mass
-          stoffmenge <- suppressWarnings(
-            as.numeric(
-              as.character(regel$Stoffmenge[1])
-            )
-          )
-          
-          # formula
-          formel <- trimws(
-            as.character(regel$Formel[1])
-          )
-          
-          # Convert only if the value and factor are present
-          if (!is.na(wert) && !is.na(faktor)) {
-            
-            if (formel == "Faktor") {
-              
-              neuer_wert <- wert * faktor
-              
-            } else if (formel == "Faktor / Stoffmenge") {
-              
-              if (!is.na(stoffmenge) && stoffmenge != 0) {
-                
-                neuer_wert <- wert * faktor / stoffmenge
-                
-              } else {
-                
-                neuer_wert <- wert
-              }
-              
-            } else if (formel == "Faktor * Stoffmenge") {
-              
-              if (!is.na(stoffmenge)) {
-                
-                neuer_wert <- wert * faktor * stoffmenge
-                
-              } else {
-                
-                neuer_wert <- wert
-              }
-              
-            } else {
-              
-              neuer_wert <- wert
-            }
-            
-            #  Write back the converted value
-            Lab_hap_gesamt_konvertiert[[wert_spalte]][i] <- neuer_wert
-          }
-        }
+      
+      if (nrow(regel) == 0) {
+        next
       }
+      
+      wert <- suppressWarnings(
+        as.numeric(
+          gsub(
+            ",",
+            ".",
+            as.character(
+              ergebnis[[wert_spalte]][i]
+            )
+          )
+        )
+      )
+      
+      faktor <- suppressWarnings(
+        as.numeric(
+          as.character(
+            regel$Faktor[1]
+          )
+        )
+      )
+      
+      stoffmenge <- suppressWarnings(
+        as.numeric(
+          as.character(
+            regel$Stoffmenge[1]
+          )
+        )
+      )
+      
+      formel <- trimws(
+        as.character(
+          regel$Formel[1]
+        )
+      )
+      
+      if (is.na(wert) || is.na(faktor)) {
+        next
+      }
+      
+      neuer_wert <- wert
+      
+      if (formel == "Faktor") {
+        
+        neuer_wert <- wert * faktor
+        
+      } else if (
+        formel == "Faktor / Stoffmenge" &&
+        !is.na(stoffmenge) &&
+        stoffmenge != 0
+      ) {
+        
+        neuer_wert <- wert * faktor / stoffmenge
+        
+      } else if (
+        formel == "Faktor * Stoffmenge" &&
+        !is.na(stoffmenge)
+      ) {
+        
+        neuer_wert <- wert * faktor * stoffmenge
+      }
+      
+      ergebnis[[wert_spalte]][i] <- neuer_wert
     }
   }
   
-  
-  
-  
-  
-  
-  # ---------------------------------------------------------
-  # 10. Return the result
-  # ---------------------------------------------------------
-  
-  return(
-    Lab_hap_gesamt_konvertiert
-  )
+  ergebnis
 }
+
+  
+ 
+ 
+
+
+ 
