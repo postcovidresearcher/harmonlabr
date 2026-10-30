@@ -35,7 +35,7 @@ data <- zip_file_path %>%
 #Import DataDictonary file
 data_dictionary_path <- "data/import/NAME_OF_DataDictonary_FILE.xlsx"
 
-# 🧪 Run laboratory harmonisation 
+# 🧪 1. Run laboratory harmonisation 
 data_harmonised <- harmonise_laboratory_data_hap(data = data,
   data_dictionary_path = data_dictionary_path
 )
@@ -44,7 +44,7 @@ data_harmonised <- harmonise_laboratory_data_hap(data = data,
 #or harmonise_laboratory_data_hap(data)
 
 
-# 🧪 Run selected laboratory harmonisation
+# 🧪2.  Run selected laboratory harmonisation
 # Step 1 Run laboratory harmonisation
 data_harmonised <- harmonise_laboratory_data_hap(data = data,
   data_dictionary_path = data_dictionary_path
@@ -85,7 +85,7 @@ dataset_selceted_hap <- data_harmonised_hap %>%
       laborvalue
     ))
   )
-# Specific SI-Unit for specific or all labvalues
+#  3. Specific SI-Unit for specific or all labvalues
 si_unit_override <- tibble::tribble(
   ~HAP,          ~neue_SI_Einheit, #change HAP to SUEP for SUEP
   "labvalue",  "g/L", #change labvalue to specific names
