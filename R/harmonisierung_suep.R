@@ -24,7 +24,7 @@ harmonise_laboratory_data_suep <- function(
   
   unit_suep <- filter_units_suep(data_dictionary_path)
   
-  labvalue_suep <- add_si_unit_suep(einheiten = unit_suep,
+  labvalue_suep <- add_si_unit_suep(einheiten = unit,
     si_unit_override = si_unit_override
   ))
   
