@@ -52,21 +52,21 @@ data_harmonised <- harmonise_laboratory_data_hap(data = data,
 
 # Step 2
 selected_labvalue <- list(
-  cc01 = c(
-    "labcc_0031", #choose your specific laboratoryvalues
-    "labcc_0041",
-    "labcc_0051",
-    "labcc_0061"
+  csv_table = c(
+    "labvalue", #choose your specific laboratoryvalues and csv_table names
+    "labvalue",
+    "labvalue",
+    "labvalue"
   ),
-  cc02 = c(
-    "labcc_0191",
-    "labcc_0201",
-    "labcc_0221"
+  csv_table = c(
+    "labvalue",
+    "labvalue",
+    "labvalue"
   ),
-  blut = c(
-    "lab_0021",
-    "lab_0041",
-    "lab_0051"
+  csv_table = c(
+    "labvalue",
+    "labvalue",
+    "labvalue"
   )
 )
 
