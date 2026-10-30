@@ -18,12 +18,15 @@ library(readxl)
 #Functions-Harmonise laboratory data from the SUEP cohort
 harmonise_laboratory_data_suep <- function(
   data,
-  data_dictionary_path
+  data_dictionary_path,
+    si_unit_override = NULL
 ) {
   
   unit_suep <- filter_units_suep(data_dictionary_path)
   
-  labvalue_suep <- add_si_unit_suep(unit_suep)
+  labvalue_suep <- add_si_unit_suep(einheiten = unit_suep,
+    si_unit_override = si_unit_override
+  ))
   
   conversion_suep <- add_factor_formula_suep(labvalue_suep)
   
@@ -126,7 +129,9 @@ filter_units_suep <-function(data_dictionary_path) {
 
 #Step 3 Define target unit (SI- Unit)
 
-add_si_unit_suep<-  function(einheiten) {
+add_si_unit_suep<-  function(einheiten,
+    si_unit_override = NULL
+) {
   
 
   
@@ -249,7 +254,59 @@ add_si_unit_suep<-  function(einheiten) {
     "Endtidales CO2", "End-tidal CO2", "kPa", NA, NA, "oxy_etco2", NA
   )
   
-     
+     # Optional: own SI_unit
+  if (!is.null(si_unit_override)) {
+    
+ 
+    erforderliche_spalten <- c(
+      "HAP",
+      "neue_SI_Einheit"
+    )
+    
+    fehlende_spalten <- setdiff(
+      erforderliche_spalten,
+      names(si_unit_override)
+    )
+    
+    if (length(fehlende_spalten) > 0) {
+      stop(
+        "In si_unit_override fehlen folgende Spalten: ",
+        paste(fehlende_spalten, collapse = ", ")
+      )
+    }
+    
+    
+    doppelte_hap <- si_unit_override$HAP[
+      duplicated(si_unit_override$HAP)
+    ]
+    
+    if (length(doppelte_hap) > 0) {
+      stop(
+        "Folgende HAP-Werte kommen in si_unit_override mehrfach vor: ",
+        paste(unique(doppelte_hap), collapse = ", ")
+      )
+    }
+    
+
+    si_table <- si_table %>%
+      dplyr::left_join(
+        si_unit_override %>%
+          dplyr::select(
+            HAP,
+            neue_SI_Einheit
+          ),
+        by = "HAP"
+      ) %>%
+      dplyr::mutate(
+        SI_Einheit = dplyr::coalesce(
+          neue_SI_Einheit,
+          SI_Einheit
+        )
+      ) %>%
+      dplyr::select(
+        -neue_SI_Einheit
+      )
+  } 
   
  #combine SI-unit and molar mass with datatable
   
