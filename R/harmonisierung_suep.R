@@ -25,7 +25,7 @@ harmonise_laboratory_data_suep <- function(
   unit_suep <- filter_units_suep(data_dictionary_path)
   
   labvalue_suep <- add_si_unit_suep(
-    einheiten = unit,
+    einheiten = unit_suep,
     si_unit_override = si_unit_override
   ))
   
@@ -293,7 +293,7 @@ add_si_unit_suep<-  function(einheiten,
       dplyr::left_join(
         si_unit_override %>%
           dplyr::select(
-            HAP,
+            SUEP,
             neue_SI_Einheit
           ),
         by = "SUEP"
