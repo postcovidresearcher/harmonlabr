@@ -27,7 +27,7 @@ harmonise_laboratory_data_suep <- function(
   labvalue_suep <- add_si_unit_suep(
     einheiten = unit_suep,
     si_unit_override = si_unit_override
-  ))
+  )
   
   conversion_suep <- add_factor_formula_suep(labvalue_suep)
   
@@ -277,14 +277,14 @@ add_si_unit_suep<-  function(einheiten,
     }
     
     
-    doppelte_hap <- si_unit_override$HAP[
-      duplicated(si_unit_override$HAP)
+    doppelte_suep <- si_unit_override$SUEP[
+      duplicated(si_unit_override$SUEP)
     ]
     
-    if (length(doppelte_hap) > 0) {
+    if (length(doppelte_suep) > 0) {
       stop(
         "Folgende HAP-Werte kommen in si_unit_override mehrfach vor: ",
-        paste(unique(doppelte_hap), collapse = ", ")
+        paste(unique(doppelte_suep), collapse = ", ")
       )
     }
     
