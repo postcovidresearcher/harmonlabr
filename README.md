@@ -85,19 +85,81 @@ dataset_selceted_hap <- data_harmonised_hap %>%
       laborvalue
     ))
   )
+# Specific SI-Unit for specific or all labvalues
+si_unit_override <- tibble::tribble(
+  ~HAP,          ~neue_SI_Einheit, #change HAP to SUEP for SUEP
+  "labvalue",  "g/L", #change labvalue to specific names
+  "labvalue",  "U/L",
+  "labvalue",  "U/L",
+  "labvalue",  "µmol/L",
+  "labvalue",    "g/L"
+)
+
+data_unit_hap <- harmonise_laboratory_data_hap(
+  data = data_hap,
+  data_dictionary_path = data_dictionary_path_hap,
+  si_unit_override = si_unit_override
+)
+
+#Specific Labvalues and Unit
+# Step 1
+
+si_unit_override <- tibble::tribble(
+  ~HAP,          ~neue_SI_Einheit, #change HAP to SUEP for SUEP
+  "labvalue",  "g/L", #change labvalue to specific names
+  "labvalue",  "U/L",
+  "labvalue",  "U/L",
+  "labvalue",  "µmol/L",
+  "labvalue",    "g/L"
+)
+
+data_unit_hap <- harmonise_laboratory_data_hap(
+  data = data_hap,
+  data_dictionary_path = data_dictionary_path_hap,
+  si_unit_override = si_unit_override
+)
+
+# Step 2
+selected_labvalue <- list(
+  csv_table = c(
+    "labvalue", #choose your specific laboratoryvalues and csv_table names
+    "labvalue",
+    "labvalue",
+    "labvalue"
+  ),
+  csv_table = c(
+    "labvalue",
+    "labvalue",
+    "labvalue"
+  ),
+  csv_table = c(
+    "labvalue",
+    "labvalue",
+    "labvalue"
+  )
+)
 
 
+laborvalue <- unlist(
+  selected_labvalue,
+  use.names = FALSE
+)
 
 
-
-
-
+dataset_selceted_hap <- data_unit_hap %>%
+  select(
+    any_of(c(
+      "export_psn",
+      "mnpvislabel",
+      laborvalue
+    ))
+  )
 
 
 # 💾 Save new dataset
 write.csv(
-  data_harmonised,
-  "data/export/data_harmonised.csv",
+  data_harmonised, #choose right dataset
+  "data/export/data_harmonised.csv", #choose pathway
   row.names = FALSE,
   fileEncoding = "UTF-8-BOM"
 )
