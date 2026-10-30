@@ -18,19 +18,24 @@ library(readxl)
 #Functions-Harmonise laboratory data from the HAP cohort
 harmonise_laboratory_data_hap <- function(
   data,
-  data_dictionary_path
+  data_dictionary_path,
+  si_unit_override = NULL
 ) {
   
   unit <- filter_units_hap(data_dictionary_path)
   
-  labvalue <- add_si_unit_hap(unit)
+  labvalue <- add_si_unit_hap(
+    einheiten = unit,
+    si_unit_override = si_unit_override
+  )
   
   conversion <- add_factor_formula_hap(labvalue)
   
   data_harmonised <- create_harmonised_dataset_hap(
-    data,
-    conversion
+  data = data,
+  unit_table = conversion
   )
+  
   
   return(data_harmonised)
 }
@@ -166,7 +171,9 @@ filter_units_hap <- function(data_dictionary_path) {
 }
 
 #Step 3 Define target unit (SI- Unit)
-add_si_unit_hap<-  function(einheiten) {
+add_si_unit_hap<-  function(
+    einheiten,
+    si_unit_override = NULL) {
   
 
   #create overview table with SI-Unit and molar mass for laboratory values
@@ -286,6 +293,61 @@ add_si_unit_hap<-  function(einheiten) {
     "Pmax", "Maximum airway pressure", "cmH2O", NA, NA, "oxy_pmax", NA,
     "Endtidales CO2", "End-tidal CO2", "kPa", NA, NA, "oxy_etco2", NA
   )
+  
+  
+ # Optional: own SI_Unit
+  if (!is.null(si_unit_override)) {
+    
+    
+    erforderliche_spalten <- c(
+      "HAP",
+      "neue_SI_Einheit"
+    )
+    
+    fehlende_spalten <- setdiff(
+      erforderliche_spalten,
+      names(si_unit_override)
+    )
+    
+    if (length(fehlende_spalten) > 0) {
+      stop(
+        "In si_unit_override fehlen folgende Spalten: ",
+        paste(fehlende_spalten, collapse = ", ")
+      )
+    }
+    
+    
+    doppelte_hap <- si_unit_override$HAP[
+      duplicated(si_unit_override$HAP)
+    ]
+    
+    if (length(doppelte_hap) > 0) {
+      stop(
+        "Folgende HAP-Werte kommen in si_unit_override mehrfach vor: ",
+        paste(unique(doppelte_hap), collapse = ", ")
+      )
+    }
+    
+    
+    si_table <- si_table %>%
+      dplyr::left_join(
+        si_unit_override %>%
+          dplyr::select(
+            HAP,
+            neue_SI_Einheit
+          ),
+        by = "HAP"
+      ) %>%
+      dplyr::mutate(
+        SI_Einheit = dplyr::coalesce(
+          neue_SI_Einheit,
+          SI_Einheit
+        )
+      ) %>%
+      dplyr::select(
+        -neue_SI_Einheit
+      )
+  }
   
   
   #combine SI-unit and molar mass with datatable
