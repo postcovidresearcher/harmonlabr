@@ -24,7 +24,8 @@ harmonise_laboratory_data_suep <- function(
   
   unit_suep <- filter_units_suep(data_dictionary_path)
   
-  labvalue_suep <- add_si_unit_suep(einheiten = unit,
+  labvalue_suep <- add_si_unit_suep(
+    einheiten = unit,
     si_unit_override = si_unit_override
   ))
   
@@ -259,7 +260,7 @@ add_si_unit_suep<-  function(einheiten,
     
  
     erforderliche_spalten <- c(
-      "HAP",
+      "SUEP",
       "neue_SI_Einheit"
     )
     
@@ -295,7 +296,7 @@ add_si_unit_suep<-  function(einheiten,
             HAP,
             neue_SI_Einheit
           ),
-        by = "HAP"
+        by = "SUEP"
       ) %>%
       dplyr::mutate(
         SI_Einheit = dplyr::coalesce(
