@@ -41,8 +41,8 @@ data_harmonised <- harmonise_laboratory_data_hap(data = data,
   data_dictionary_path = data_dictionary_path
 )
 # Select option for every harmonisation
-#armonise_laboratory_data_suep(data = data, data_dictionary_path = data_dictionary_path) #use for SUEP data
-#harmonise_laboratory_data_hap(data = data, data_dictionary_path = data_dictionary_path) #use f0r HAP datad
+harmonise_laboratory_data_suep(data = data, data_dictionary_path = data_dictionary_path) #use for SUEP data
+harmonise_laboratory_data_hap(data = data, data_dictionary_path = data_dictionary_path) #use f0r HAP datad
 
 
 # 🧪2.  Run selected laboratory harmonisation
