@@ -24,31 +24,36 @@ remotes::install_github("postcovidresearcher/harmonlabr")
 #Load packages
 library(epicodr)
 library(harmonlabr)
+library(dplyr)
 
 #Change zip file location
-zip_file_path <- "data/import/NAME_OF_EXPORT_FILE.zip"
+zip_file_path <- "data/import/NAME_OF_EXPORT_FILE.zip" #add SUEP aor HAP data exported from SecuTrial by the Transfer-Office
 
 #Import the zip file data
 data <- zip_file_path %>% 
   read_tsExport(separator = ";", decimal = ",")
   
 #Import DataDictonary file
-data_dictionary_path <- "data/import/NAME_OF_DataDictonary_FILE.xlsx"
+data_dictionary_path <- "data/import/NAME_OF_DataDictonary_FILE.xlsx" #add SUEP aor HAP DataDictionary exported from SecuTrial by the Transfer-Office
 
 # 🧪 1. Run laboratory harmonisation 
 data_harmonised <- harmonise_laboratory_data_hap(data = data,
   data_dictionary_path = data_dictionary_path
 )
-
-  #harmonise_laboratory_data_suep(data)
-#or harmonise_laboratory_data_hap(data)
+# Select option for every harmonisation
+  #harmonise_laboratory_data_suep(data = data,
+  data_dictionary_path = data_dictionary_path) #use for SUEP data
+#or harmonise_laboratory_data_hap(data = data, #use fpr HAP data
+  data_dictionary_path = data_dictionary_path)
 
 
 # 🧪2.  Run selected laboratory harmonisation
 # Step 1 Run laboratory harmonisation
+
 data_harmonised <- harmonise_laboratory_data_hap(data = data,
   data_dictionary_path = data_dictionary_path
 )
+
 
 # Step 2
 selected_labvalue <- list(
@@ -77,7 +82,7 @@ laborvalue <- unlist(
 )
 
 
-dataset_selceted_hap <- data_harmonised_hap %>%
+dataset_selceted <- data_harmonised %>%
   select(
     any_of(c(
       "export_psn",
@@ -95,9 +100,9 @@ si_unit_override <- tibble::tribble(
   "labvalue",    "g/L"
 )
 
-data_unit_hap <- harmonise_laboratory_data_hap(
-  data = data_hap,
-  data_dictionary_path = data_dictionary_path_hap,
+data_unit <- harmonise_laboratory_data_hap(
+  data = data,
+  data_dictionary_path = data_dictionary_path,
   si_unit_override = si_unit_override
 )
 
@@ -113,7 +118,7 @@ si_unit_override <- tibble::tribble(
   "labvalue",    "g/L"
 )
 
-data_unit_hap <- harmonise_laboratory_data_hap(
+data_unit<- harmonise_laboratory_data(
   data = data_hap,
   data_dictionary_path = data_dictionary_path_hap,
   si_unit_override = si_unit_override
