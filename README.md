@@ -44,6 +44,48 @@ data_harmonised <- harmonise_laboratory_data_hap(data = data,
 #or harmonise_laboratory_data_hap(data)
 
 
+# 🧪 Run selected laboratory harmonisation
+# Step 1 Run laboratory harmonisation
+data_harmonised <- harmonise_laboratory_data_hap(data = data,
+  data_dictionary_path = data_dictionary_path
+)
+
+# Step 2
+selected_labvalue <- list(
+  cc01 = c(
+    "labcc_0031", #choose your specific laboratoryvalues
+    "labcc_0041",
+    "labcc_0051",
+    "labcc_0061"
+  ),
+  cc02 = c(
+    "labcc_0191",
+    "labcc_0201",
+    "labcc_0221"
+  ),
+  blut = c(
+    "lab_0021",
+    "lab_0041",
+    "lab_0051"
+  )
+)
+
+
+laborvalue <- unlist(
+  selected_labvalue,
+  use.names = FALSE
+)
+
+
+dataset_selceted_hap <- data_harmonised_hap %>%
+  select(
+    any_of(c(
+      "export_psn",
+      "mnpvislabel",
+      laborvalue
+    ))
+  )
+
 
 
 
