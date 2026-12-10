@@ -453,8 +453,6 @@ add_factor_formula_hap <- function(laborwerte) {
 "U/L","µkat/L",0.01667,
 "nkat/L","µkat/L",0.001,
 "U/mL","IU/mL",1,
-"U/l","µg/L",NA,
-"µkat/l","µg/L"NA,
 "%","U/ml",0.01,
 "%","L/L",0.01,
 "mg/dL","mmol/L",10,
