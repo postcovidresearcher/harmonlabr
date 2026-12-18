@@ -16,7 +16,7 @@ library(purrr)
 library(readxl)
 
 #Functions-Harmonise laboratory data from the HAP cohort
-harmonise_laboratory_data_hap <- function(
+primary_coding_hap_lab_units <- function(
   data,
   data_dictionary_path,
   si_unit_override = NULL
@@ -45,7 +45,7 @@ harmonise_laboratory_data_hap <- function(
 filter_variable_names_hap <- function(data) {
   
   # select tables with laboratory values
-  tables <- data[c("cc01", "cc02", "blut")]
+  tables <- data[c("cc01", "cc02", "blut", "labfu")]
   
   # select coloumns with laboratory values 
   relevante_tabelle <- lapply(names(tables), function(tab_name) {
@@ -87,7 +87,7 @@ filter_variable_names_hap <- function(data) {
 #Step 2: Filter unit for unit codes
 filter_units_hap <- function(data_dictionary_path) {
   
-  sheets <- c("_cc01", "_cc02", "_blut")
+  sheets <- c("_cc01", "_cc02", "_blut", "labfu")
   
   meta <- lapply(sheets, function(sheet_name) {
     
@@ -592,6 +592,7 @@ create_harmonised_dataset_hap <- function(data,unit_table) {
   cc01 <- data$cc01
   cc02 <- data$cc02
  blood <- data$blut
+  labfu <- data$labfu
   
   
   #  change decimal separator
@@ -621,32 +622,14 @@ create_harmonised_dataset_hap <- function(data,unit_table) {
       )
     )
   
-  
-  
-  #  keep relevant timepoints
-
-  
-  relevante_zeitpunkte <- c(
-    "Screening / V1",
-    "Discharge",
-    "Follow-Up M3",
-    "Follow-Up M12"
-  )
-  
- cc01 <- cc01 %>%
-    dplyr::filter(
-      mnpvislabel %in% relevante_zeitpunkte
+   labfu <- labfu %>%
+    dplyr::mutate(
+      dplyr::across(
+        dplyr::where(is.character),
+        ~ gsub(",", ".", .x)
+      )
     )
   
-  cc02 <- cc02 %>%
-    dplyr::filter(
-      mnpvislabel %in% relevante_zeitpunkte
-    )
-  
-  blood <- blood %>%
-    dplyr::filter(
-      mnpvislabel %in% relevante_zeitpunkte
-    )
   
   
   
