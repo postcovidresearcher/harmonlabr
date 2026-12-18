@@ -16,7 +16,7 @@ library(purrr)
 library(readxl)
 
 #Functions-Harmonise laboratory data from the SUEP cohort
-harmonise_laboratory_data_suep <- function(
+primary_coding_suep_lab_units <- function(
   data,
   data_dictionary_path,
   si_unit_override = NULL
@@ -42,12 +42,21 @@ harmonise_laboratory_data_suep <- function(
 filter_variable_names_suep<- function(data) {
   
    # select tables with laboratory values
-  tables <- data[c("stv1", "stv2", "fuv2")]
+  tables <- data[c( "stv2", "fuv2")]
   
   # select coloumns with laboratory values 
   relevante_tabelle <- lapply(names(tables), function(tab_name) {
     
     df <- tables[[tab_name]]
+      # remove specific columns (variables with the same suffix)
+
+   # df <- df %>%
+    #  dplyr::select(
+    #    -dplyr::any_of(c(
+    #  "bga_be_u"
+    #    ))
+    #  )
+    
     
     relevante_spalten <- names(df)[
       !grepl("_uk|_scores", names(df), ignore.case = TRUE)
@@ -68,7 +77,7 @@ filter_variable_names_suep<- function(data) {
 filter_units_suep <-function(data_dictionary_path) {
   
 
-  sheets <- c("stv1", "stv2", "fuv2")
+  sheets <- c("stv2", "fuv2")
   
  
   meta <- lapply(sheets, function(sheet_name) {
@@ -546,20 +555,14 @@ create_harmonised_dataset_suep <- function(data,unit_table) {
     
 
     #Define relevant table
-    stv1 <- data$stv1
+   
     stv2 <- data$stv2
     fuv2 <- data$fuv2
     
     
    #change decimal separator
     
-    stv1 <- stv1 %>%
-      dplyr::mutate(
-        dplyr::across(
-          dplyr::where(is.character),
-          ~ gsub(",", ".", .x)
-        )
-      )
+  
     
     stv2 <- stv2 %>%
       dplyr::mutate(
@@ -579,32 +582,7 @@ create_harmonised_dataset_suep <- function(data,unit_table) {
     
     
   
-    # keep relevant timepoints
-   
-    
-    relevante_zeitpunkte <- c(
-      "Baseline",
-      "Abschluss des Akutverlaufs",
-      "3M Follow-Up",
-      "12M Follow-Up"
-    )
-    
-    stv1 <- stv1 %>%
-      dplyr::filter(
-        mnpvislabel %in% relevante_zeitpunkte
-      )
-    
-    stv2 <- stv2 %>%
-      dplyr::filter(
-        mnpvislabel %in% relevante_zeitpunkte
-      )
-    
-    fuv2 <- fuv2 %>%
-      dplyr::filter(
-        mnpvislabel %in% relevante_zeitpunkte
-      )
-    
-    
+
    
     #Determining laboratory values from a conversion table
   
